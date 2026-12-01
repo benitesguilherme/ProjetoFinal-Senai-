@@ -226,6 +226,10 @@ def informacoes():
 def caderno_projeto():
     return send_file(os.path.join(app.root_path, 'docs', 'ENTREGA.html'))
 
+@app.route('/projeto/guia/')
+def guia_projeto():
+    return render_template('guia_projeto.html')
+
 @app.route('/projeto/DER.svg')
 def diagrama_projeto():
     return send_file(os.path.join(app.root_path, 'docs', 'DER.svg'))

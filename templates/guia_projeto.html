@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Manual de uso e diagrama do banco | CineSENAI{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/guia.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="container project-guide" aria-labelledby="guia-titulo">
+    <header class="guide-header">
+        <h1 id="guia-titulo">Manual e diagrama</h1>
+        <p>Aprenda a usar a bilheteria do CineSENAI e veja como o banco de dados relaciona sessões, poltronas e pedidos.</p>
+        <nav class="guide-jump" aria-label="Nesta página">
+            <a class="btn btn-primary" href="#manual"><i class="fa-solid fa-book-open" aria-hidden="true"></i> Manual de uso</a>
+            <a class="btn btn-outline" href="#der"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i> Diagrama do banco</a>
+        </nav>
+    </header>
+
+    <section id="manual" class="guide-section" aria-labelledby="manual-titulo">
+        <h2 id="manual-titulo">Manual de uso</h2>
+        <ol class="guide-steps">
+            <li>
+                <h3>Encontre um filme ou espetáculo</h3>
+                <p>Abra a <a href="{{ url_for('index') }}#programacao">programação</a>. Use os filtros Cinema e Teatro ou pesquise por título, gênero ou direção. Abra a obra para ler a sinopse e ver as sessões.</p>
+            </li>
+            <li>
+                <h3>Escolha a sessão</h3>
+                <p>Selecione a data e confira horário, sala, idioma, formato e valores. Use <strong>Selecionar lugares</strong> na sessão desejada.</p>
+            </li>
+            <li>
+                <h3>Selecione as poltronas</h3>
+                <p>Escolha até oito lugares livres e selecione inteira ou meia-entrada para cada um. No celular, deslize o mapa para os lados. A poltrona só fica ocupada depois da confirmação, então o sistema pode pedir que você escolha outra.</p>
+            </li>
+            <li>
+                <h3>Monte o pedido de bomboniere</h3>
+                <p>Use os botões de mais e menos para ajustar as quantidades de pipocas, bebidas e combos. Também é possível pular essa etapa e continuar só com os ingressos.</p>
+            </li>
+            <li>
+                <h3>Finalize a compra simulada</h3>
+                <p>{% if hosted_demo %}Os dados fictícios do comprador são gerados automaticamente.{% else %}Use <strong>Preencher dados fictícios para testar</strong> no checkout local.{% endif %} Escolha Pix, cartão ou balcão. Pix e cartão simulam a aprovação, enquanto o balcão deixa o pedido pendente. Nenhuma modalidade gera cobrança.</p>
+            </li>
+            <li>
+                <h3>Guarde e consulte o ingresso</h3>
+                <p>Copie o código localizador da confirmação. Em <a href="{{ url_for('meus_ingressos') }}">Meus ingressos</a>, informe esse código{% if not hosted_demo %} e o e-mail usado no pedido{% endif %}. Você pode imprimir o voucher ou usar a opção de salvar como PDF na janela de impressão.</p>
+            </li>
+        </ol>
+        <aside class="guide-admin">
+            <h3><i class="fa-solid fa-sliders" aria-hidden="true"></i> Área de gestão</h3>
+            <p>Use o <a href="{{ url_for('admin_dashboard') }}">painel de gestão</a> para consultar vendas e ocupação, cadastrar obras e sessões ou alterar a programação. A restauração remove o histórico de compras da demonstração.</p>
+        </aside>
+    </section>
+
+    <section id="der" class="guide-section" aria-labelledby="der-titulo">
+        <h2 id="der-titulo">Diagrama entidade-relacionamento</h2>
+        <p class="guide-lead">O DER mostra as dez tabelas do sistema, suas chaves e os relacionamentos entre catálogo, reservas, ingressos e bomboniere.</p>
+        <figure class="diagram" data-diagram>
+            <div class="diagram-bar">
+                <div class="diagram-controls" role="group" aria-label="Zoom do diagrama" hidden>
+                    <button type="button" data-width="fit" aria-pressed="true">Ajustar</button>
+                    <button type="button" data-width="660" aria-pressed="false">50%</button>
+                    <button type="button" data-width="1320" aria-pressed="false">100%</button>
+                    <button type="button" data-width="1980" aria-pressed="false">150%</button>
+                </div>
+                <a href="{{ url_for('diagrama_projeto') }}">Abrir imagem original <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="diagram-viewport" role="region" aria-label="Área rolável do diagrama" tabindex="0">
+                <img src="{{ url_for('diagrama_projeto') }}" width="1320" height="1160" loading="lazy" alt="Diagrama das tabelas do CineSENAI. As relações também estão descritas no dicionário de entidades abaixo.">
+            </div>
+            <figcaption>PK é a chave primária, FK é a chave estrangeira e UK indica unicidade. 1:N significa um para muitos.</figcaption>
+        </figure>
+
+        <details class="guide-dictionary">
+            <summary>Dicionário de entidades e relações</summary>
+            <dl>
+                <dt>Categorias</dt><dd>Classificam os eventos como cinema ou teatro.</dd>
+                <dt>Eventos</dt><dd>Representam filmes e espetáculos. Cada evento pertence a uma categoria e pode ter várias sessões.</dd>
+                <dt>Salas</dt><dd>Reúnem assentos e recebem as sessões.</dd>
+                <dt>Sessões</dt><dd>Vinculam um evento a uma sala, data e horário.</dd>
+                <dt>Assentos</dt><dd>Pertencem a uma sala. O código da poltrona é único dentro dela.</dd>
+                <dt>Clientes</dt><dd>Identificam o comprador associado a uma ou mais vendas. Na demonstração online, a identificação é fictícia.</dd>
+                <dt>Vendas</dt><dd>Ligam um cliente a uma sessão e guardam o localizador, os totais e a situação do pagamento simulado.</dd>
+                <dt>Ingressos</dt><dd>Relacionam a venda, a sessão e a poltrona. O banco impede dois ingressos para a mesma poltrona na mesma sessão.</dd>
+                <dt>Produtos da bomboniere</dt><dd>Guardam a descrição, o preço e a disponibilidade dos produtos.</dd>
+                <dt>Itens da venda da bomboniere</dt><dd>Ligam a venda ao produto e registram a quantidade e o preço do momento da compra.</dd>
+            </dl>
+        </details>
+        <a class="guide-caderno" href="{{ url_for('caderno_projeto') }}">Ver o caderno completo do projeto <span aria-hidden="true">↗</span></a>
+    </section>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/diagrama.js') }}"></script>
+{% endblock %}

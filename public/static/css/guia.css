@@ -1,0 +1,226 @@
+.project-guide {
+    padding-top: clamp(28px, 6vw, 76px);
+    padding-bottom: 60px;
+}
+
+.guide-header {
+    padding: clamp(23px, 5vw, 58px);
+    border: 1px solid #704447;
+    border-radius: 16px;
+    background: linear-gradient(120deg, #302024, #1c191b 74%);
+}
+
+.guide-header h1 {
+    font: 700 clamp(2.9rem, 8vw, 5rem)/.98 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    letter-spacing: -.02em;
+}
+
+.guide-header p,
+.guide-lead {
+    max-width: 64ch;
+    margin: 12px 0 20px;
+    color: #d1c8ce;
+    line-height: 1.65;
+    font-size: 1rem;
+}
+
+.guide-jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.guide-jump .btn {
+    gap: 9px;
+    padding-inline: 14px;
+}
+
+.guide-section {
+    margin-top: clamp(40px, 7vw, 76px);
+}
+
+.guide-section h2 {
+    margin-bottom: 18px;
+    font: 700 clamp(2rem, 6vw, 3.2rem)/1 'Barlow Condensed', 'Arial Narrow', sans-serif;
+}
+
+.guide-steps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding-left: 0;
+    counter-reset: guide-step;
+    list-style: none;
+}
+
+.guide-steps li {
+    position: relative;
+    padding: 18px 18px 18px 53px;
+    border: 1px solid #ffffff19;
+    border-radius: 10px;
+    background: var(--bg-secondary);
+    counter-increment: guide-step;
+}
+
+.guide-steps li::before {
+    position: absolute;
+    left: 17px;
+    top: 18px;
+    display: grid;
+    width: 25px;
+    height: 25px;
+    place-items: center;
+    border-radius: 50%;
+    background: #472529;
+    color: #ffb6b8;
+    font-size: .79rem;
+    font-weight: 700;
+    content: counter(guide-step);
+}
+
+.guide-section h3 {
+    margin-bottom: 6px;
+    font-size: 1.05rem;
+}
+
+.guide-steps p,
+.guide-admin p {
+    color: #d3cad0;
+    line-height: 1.65;
+}
+
+.guide-section a {
+    color: #ffadb3;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.guide-admin {
+    margin-top: 15px;
+    padding: 17px 20px;
+    border-left: 3px solid #ef6971;
+    background: #241c20;
+}
+
+.guide-admin i {
+    margin-right: 6px;
+    color: #ff9ca4;
+}
+
+.diagram {
+    margin: 0;
+    border: 1px solid #ffffff25;
+    border-radius: 12px;
+    background: var(--bg-secondary);
+}
+
+.diagram-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px;
+}
+
+.diagram-bar a {
+    padding: 9px 4px;
+    font-size: .85rem;
+}
+
+.diagram-controls:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.diagram-controls button {
+    min-height: 44px;
+    border: 1px solid #ffffff3b;
+    border-radius: 6px;
+    padding: 6px 10px;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+}
+
+.diagram-controls button[aria-pressed="true"] {
+    border-color: #ff737d;
+    background: #4b262c;
+}
+
+.diagram-viewport {
+    overflow: auto;
+    background: #faf9f7;
+}
+
+.diagram-viewport:focus-visible {
+    outline: 2px solid #ff777e;
+    outline-offset: -3px;
+}
+
+.diagram-zoomed {
+    max-height: min(69vh, 680px);
+}
+
+.diagram-viewport img {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: auto;
+}
+
+.diagram figcaption {
+    padding: 10px 14px;
+    color: #d1c8ce;
+    font-size: .84rem;
+}
+
+.guide-dictionary {
+    margin: 17px 0;
+    padding: 13px 16px;
+    border: 1px solid #ffffff25;
+    border-radius: 8px;
+}
+
+.guide-dictionary summary {
+    cursor: pointer;
+    font-weight: 650;
+}
+
+.guide-dictionary dl {
+    display: grid;
+    grid-template-columns: minmax(0, 185px) minmax(0, 1fr);
+    gap: 12px 16px;
+    padding-top: 15px;
+    line-height: 1.5;
+}
+
+.guide-dictionary dt {
+    font-weight: 650;
+}
+
+.guide-dictionary dd {
+    margin: 0;
+    color: #d1c8ce;
+}
+
+.guide-caderno {
+    display: inline-block;
+    padding: 7px 0;
+}
+
+@media (max-width: 660px) {
+    .guide-steps,
+    .guide-dictionary dl {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .guide-dictionary dl {
+        row-gap: 5px;
+    }
+
+    .guide-dictionary dd + dt {
+        margin-top: 9px;
+    }
+}

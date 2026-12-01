@@ -46,3 +46,13 @@ html{scroll-behavior:smooth;scroll-padding-top:110px}body{background:#111112;fon
         max-width: none;
     }
 }
+
+@media (max-width: 760px) {
+    .navbar .nav-links {
+        gap: clamp(11px, 4vw, 30px);
+    }
+
+    .navbar .nav-links a {
+        white-space: nowrap;
+    }
+}
