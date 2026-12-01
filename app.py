@@ -124,6 +124,18 @@ def cinema_stamp():
     return cinema_now().isoformat(sep=" ", timespec="seconds")
 
 
+@app.template_global()
+def artwork_url(event, field, title_field="titulo"):
+    artwork = {
+        "O Fantasma da Ópera": "fantasma-da-opera.webp",
+        "O Auto da Compadecida": "auto-da-compadecida.webp",
+    }
+    current = event[field]
+    if current == "/static/images/teatro.jpg" and event[title_field] in artwork:
+        return url_for("static", filename="images/" + artwork[event[title_field]])
+    return current
+
+
 def gerar_codigo_localizador(tipo="CINE"):
     """Gera um código localizador único elegante (Ex: CINE-84920)."""
     sufixo = secrets.token_hex(8).upper()
@@ -161,9 +173,15 @@ def index():
     # Query dos eventos filtrados
     query = """
         SELECT e.*, c.nome as categoria_nome, c.slug as categoria_slug,
-               (SELECT COUNT(*) FROM sessoes s WHERE s.evento_id = e.id AND s.ativa = 1 AND s.data_hora > ?) as total_sessoes
+               COALESCE(agenda.total_sessoes, 0) as total_sessoes, agenda.proxima_sessao
         FROM eventos e
         JOIN categorias c ON e.categoria_id = c.id
+        LEFT JOIN (
+            SELECT evento_id, COUNT(*) as total_sessoes, MIN(data_hora) as proxima_sessao
+            FROM sessoes
+            WHERE ativa = 1 AND data_hora > ?
+            GROUP BY evento_id
+        ) agenda ON agenda.evento_id = e.id
         WHERE e.status = 'em_cartaz'
     """
     params = []

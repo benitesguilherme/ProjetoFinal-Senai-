@@ -15,12 +15,12 @@
     </div>
 
     <!-- Header do Evento com Backdrop e Ficha Técnica -->
-    <div class="detail-hero-banner">
-        <div class="detail-banner-bg" style="background-image: url('{{ evento.banner_url }}');"></div>
+    <div class="detail-hero-banner{% if evento.categoria_slug == 'teatro' %} detail-stage{% endif %}">
+        <div class="detail-banner-bg" style="background-image: url('{{ artwork_url(evento, "banner_url") }}');"></div>
         <div class="detail-banner-gradient"></div>
 
         <div class="detail-content-wrap">
-            <img src="{{ evento.poster_url }}" alt="{{ evento.titulo }}" class="detail-poster-img">
+            <img src="{{ artwork_url(evento, 'poster_url') }}" alt="{{ evento.titulo }}" class="detail-poster-img">
 
             <div class="detail-info-block">
                 <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">

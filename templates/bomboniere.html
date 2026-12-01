@@ -151,7 +151,7 @@
         <!-- Barra Lateral de Resumo Completo -->
         <aside class="seatmap-sidebar-card">
             <div class="sidebar-session-info">
-                <img src="{{ sessao.poster_url }}" alt="{{ sessao.evento_titulo }}" class="sidebar-poster">
+                <img src="{{ artwork_url(sessao, 'poster_url', 'evento_titulo') }}" alt="{{ sessao.evento_titulo }}" class="sidebar-poster">
                 <div class="sidebar-session-details">
                     <h3>{{ sessao.evento_titulo }}</h3>
                     <div class="sidebar-session-meta">
