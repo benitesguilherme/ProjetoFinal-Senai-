@@ -299,7 +299,7 @@
 
                 <div style="font-weight: 700; font-size: 1rem; color: #fff;">{{ venda.cliente_nome }}</div>
 
-                <div style="font-size: 0.82rem; color: var(--text-secondary);">CPF: {{ venda.cliente_cpf }} &bull; {{ venda.cliente_email }}</div>
+                {% if not hosted_demo %}<div style="font-size: 0.82rem; color: var(--text-secondary);">CPF: {{ venda.cliente_cpf }} &bull; {{ venda.cliente_email }}</div>{% endif %}
 
             </div>
 

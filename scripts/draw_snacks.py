@@ -1,7 +1,7 @@
 """Ilustrações vetoriais próprias para os produtos da bomboniere."""
 from pathlib import Path
 import random
-ROOT=Path(__file__).resolve().parents[1]/'static'/'images'
+ROOT=Path(__file__).resolve().parents[1]/'public'/'static'/'images'
 random.seed(7)
 
 def cup(x=350,y=145,scale=1,color='#d54247'):

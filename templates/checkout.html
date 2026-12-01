@@ -52,9 +52,12 @@
 
     <!-- Caixa de Alerta Dinâmica para Erros -->
 
+    {% if hosted_demo %}
+    <div class="simulation-note">Compra demonstrativa, sem cobrança real. Os dados do comprador são gerados automaticamente.</div>
+    {% else %}
     <div class="simulation-note">Compra demonstrativa, sem cobrança real. Use dados fictícios. Nenhum dado de cartão é enviado ao servidor.</div>
-
     <button type="button" id="preencherDemo" class="btn btn-outline demo-fill">Preencher dados fictícios para testar</button>
+    {% endif %}
 
     <div id="checkoutAlertBox" role="alert"></div>
 
@@ -78,10 +81,11 @@
 
         <div>
 
-            <form id="checkoutForm">
+            <form id="checkoutForm" data-hosted-demo="{{ 'true' if hosted_demo else 'false' }}">
 
                 
 
+                {% if not hosted_demo %}
                 <!-- 1. Dados do Comprador -->
 
                 <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 32px; margin-bottom: 32px;">
@@ -142,6 +146,7 @@
 
                 </div>
 
+                {% endif %}
                 <!-- 2. Escolha da Forma de Pagamento -->
 
                 <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 32px;">
@@ -150,7 +155,7 @@
 
                         <i class="fa-solid fa-wallet" style="color: var(--accent-gold);"></i> 
 
-                        2. Forma de Pagamento (Ambiente Simulado)
+                        {% if not hosted_demo %}2. {% endif %}Forma de pagamento simulada
 
                     </h2>
 
@@ -251,6 +256,9 @@
                     <!-- Detalhes do Pagamento Cartão de Crédito -->
 
                     <div id="section-CARTAO_CREDITO" class="payment-detail-section" style="display: none;">
+                        {% if hosted_demo %}
+                        <p>O cartão de teste é aplicado automaticamente ao finalizar a compra.</p>
+                        {% else %}
 
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center;">
 
@@ -396,6 +404,7 @@
 
                         </div>
 
+                        {% endif %}
                     </div>
 
                     <!-- Detalhes do Pagamento Balcão / Bilheteria -->
@@ -410,7 +419,7 @@
 
                             <p style="color: var(--text-secondary); font-size: 0.9rem; max-width: 500px; margin: 0 auto;">
 
-                                Seus assentos serão reservados temporariamente. Apresente o código localizador gerado no guichê do CineSENAI em até 30 minutos antes do início da sessão para efetuar o pagamento e retirar os bilhetes físicos.
+                                A compra simula a reserva no balcão. Guarde o código localizador para consultar o ingresso de demonstração.
 
                             </p>
 

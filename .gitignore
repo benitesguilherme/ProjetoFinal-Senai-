@@ -9,3 +9,5 @@ database/*.db-*
 entrega/
 *.aab
 
+.vercel
+.env*

@@ -1,6 +1,8 @@
 """Atualização não destrutiva do catálogo acadêmico e agenda demonstrativa."""
 from datetime import datetime, timedelta
 
+from database.connection import cinema_now, session_conflicts
+
 def prepare_catalog(conn):
     films = {
         'O Jogo da Imitação': ('imitacao-poster.jpg', 'imitacao-banner.jpg'),
@@ -22,17 +24,16 @@ def prepare_catalog(conn):
              (2,1,'19:00',48,'LEG'), (3,2,'17:30',46,'LEG'),
              (4,2,'14:00',40,'DUB'), (5,1,'12:30',46,'LEG'),
              (6,3,'20:00',90,'NAC'), (7,3,'16:00',60,'NAC')]
+    durations = {row["id"]: row["duracao"] for row in conn.execute("SELECT id, duracao FROM eventos")}
+    today = cinema_now().date()
     for offset in range(7):
-        day = (datetime.now() + timedelta(days=offset)).strftime('%Y-%m-%d')
+        day = (today + timedelta(days=offset)).isoformat()
         for event, room, time, price, language in slots:
-            stamp = f'{day} {time}:00'
-            # Respeita a programação já cadastrada, inclusive sobreposição de duração.
-            clash = conn.execute('''SELECT 1 FROM sessoes s JOIN eventos e ON e.id=s.evento_id
-                WHERE s.sala_id=? AND s.data_hora < datetime(?, '+' ||
-                  (SELECT duracao+20 FROM eventos WHERE id=?) || ' minutes')
-                AND datetime(s.data_hora, '+' || (e.duracao+20) || ' minutes') > ?''',
-                (room, stamp, event, stamp)).fetchone()
-            if not clash:
-                conn.execute('''INSERT INTO sessoes(evento_id,sala_id,data_hora,formato,idioma,preco_base,ativa)
-                    VALUES(?,?,?,?,?,?,1)''', (event,room,stamp,'Palco Nobre' if room==3 else 'VIP 2D' if room==2 else 'IMAX 2D',language,price))
-    conn.commit()
+            if event in durations and not session_conflicts(
+                conn, room, datetime.fromisoformat(f"{day} {time}"), durations[event]
+            ):
+                conn.execute(
+                    "INSERT INTO sessoes(evento_id,sala_id,data_hora,formato,idioma,preco_base,ativa) VALUES(?,?,?,?,?,?,1)",
+                    (event, room, f"{day} {time}:00", "Palco Nobre" if room == 3 else "VIP 2D" if room == 2 else "IMAX 2D",
+                     language, price),
+                )

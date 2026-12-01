@@ -4,15 +4,35 @@ CineSENAI & Teatro
 """
 
 import os
-import sqlite3
-from database.seed import init_db, DB_PATH, SCHEMA_PATH
+from contextlib import closing
+
+from database.catalog import prepare_catalog
+from database.connection import begin_write, cinema_now
+from database.seed import get_db_connection, init_db, DB_PATH
 
 def get_db():
-    """Retorna uma conexão ativa configurada para o banco SQLite."""
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON")
-    return conn
+    return get_db_connection()
+
+
+def prepare_hosted_database(today):
+    with closing(get_db()) as conn, conn:
+        begin_write(conn)
+        conn.execute("CREATE TABLE IF NOT EXISTS agenda_demo (dia TEXT PRIMARY KEY)")
+        if conn.execute("SELECT 1 FROM agenda_demo WHERE dia=?", (today,)).fetchone():
+            return
+        init_db(connection=conn)
+        prepare_catalog(conn)
+        conn.execute("DELETE FROM agenda_demo")
+        conn.execute("INSERT INTO agenda_demo (dia) VALUES (?)", (today,))
+
+
+def reset_hosted_database():
+    with closing(get_db()) as conn, conn:
+        begin_write(conn)
+        init_db(force_recreate=True, connection=conn)
+        prepare_catalog(conn)
+        conn.execute("DELETE FROM agenda_demo")
+        conn.execute("INSERT INTO agenda_demo (dia) VALUES (?)", (cinema_now().date().isoformat(),))
 
 def check_and_init_db():
     """Garante que o banco de dados e as tabelas estejam criados ao iniciar o app."""

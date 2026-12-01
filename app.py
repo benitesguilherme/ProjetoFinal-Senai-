@@ -8,34 +8,57 @@ Autores: O Usuário e Sandro
 
 import os
 import io
-import random
-import string
 import base64
 import secrets
 import re
 import json
 import sqlite3
+from contextlib import closing
 from datetime import datetime
+from threading import Lock
+from urllib.parse import urlsplit
+
+import psycopg
 from flask import (
     Flask, render_template, request, jsonify, redirect, url_for, flash, abort, send_file
 )
 import qrcode
 
-from database.db import get_db, check_and_init_db
+from database.catalog import prepare_catalog
+from database.connection import begin_write, cinema_now, database_url, session_conflicts
+from database.db import get_db, check_and_init_db, prepare_hosted_database, reset_hosted_database
 from database.seed import init_db
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder="public/static", static_url_path="/static")
 app.secret_key = os.environ.get("CINESENAI_SECRET", secrets.token_hex(32))
 app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024
 
-# Garante inicialização do banco de dados na inicialização da aplicação
-with app.app_context():
+HOSTED_DEMO = bool(database_url() or os.environ.get("VERCEL")) and not os.environ.get("CINESENAI_TESTING")
+app.jinja_env.globals["hosted_demo"] = HOSTED_DEMO
+app.config["SESSION_COOKIE_SECURE"] = HOSTED_DEMO
+catalog_lock = Lock()
+catalog_date = None
+
+
+@app.before_request
+def ensure_hosted_catalog():
+    # Evita trabalho no banco para arquivos estaticos e no import do modulo durante o build.
+    global catalog_date
+    if not HOSTED_DEMO or request.endpoint == "static":
+        return
+    today = cinema_now().date().isoformat()
+    if catalog_date != today:
+        with catalog_lock:
+            if catalog_date != today:
+                prepare_hosted_database(today)
+                catalog_date = today
+
+
+if not HOSTED_DEMO:
     check_and_init_db()
     if not os.environ.get("CINESENAI_TESTING"):
-        from database.catalog import prepare_catalog
-        with get_db() as catalog_conn:
+        with closing(get_db()) as catalog_conn, catalog_conn:
             prepare_catalog(catalog_conn)
-        catalog_conn.close()
 
 # ====================================================================
 # Filtros de Template Customizados (Jinja2)
@@ -97,6 +120,10 @@ def gerar_qr_code_base64(conteudo):
     b64 = base64.b64encode(buf.getvalue()).decode("utf-8")
     return f"data:image/png;base64,{b64}"
 
+def cinema_stamp():
+    return cinema_now().isoformat(sep=" ", timespec="seconds")
+
+
 def gerar_codigo_localizador(tipo="CINE"):
     """Gera um código localizador único elegante (Ex: CINE-84920)."""
     sufixo = secrets.token_hex(8).upper()
@@ -134,7 +161,7 @@ def index():
     # Query dos eventos filtrados
     query = """
         SELECT e.*, c.nome as categoria_nome, c.slug as categoria_slug,
-               (SELECT COUNT(*) FROM sessoes s WHERE s.evento_id = e.id AND s.ativa = 1 AND s.data_hora > datetime('now','localtime')) as total_sessoes
+               (SELECT COUNT(*) FROM sessoes s WHERE s.evento_id = e.id AND s.ativa = 1 AND s.data_hora > ?) as total_sessoes
         FROM eventos e
         JOIN categorias c ON e.categoria_id = c.id
         WHERE e.status = 'em_cartaz'
@@ -146,13 +173,13 @@ def index():
         params.append(categoria_slug)
 
     if busca:
-        query += " AND (e.titulo LIKE ? OR e.genero LIKE ? OR e.diretor LIKE ?)"
+        query += " AND (LOWER(e.titulo) LIKE LOWER(?) OR LOWER(e.genero) LIKE LOWER(?) OR LOWER(e.diretor) LIKE LOWER(?))"
         busca_param = f"%{busca}%"
         params.extend([busca_param, busca_param, busca_param])
 
     query += " ORDER BY e.categoria_id ASC, e.em_destaque DESC, e.id ASC"
 
-    cursor.execute(query, params)
+    cursor.execute(query, [cinema_stamp(), *params])
     eventos = cursor.fetchall()
 
     conn.close()
@@ -189,15 +216,22 @@ def diagrama_projeto():
 def meus_ingressos():
     if request.method == 'POST':
         codigo = request.form.get('codigo', '').strip().upper().lstrip('#')
-        email = request.form.get('email', '').strip().lower()
-        conn = get_db()
-        venda = conn.execute('''SELECT v.codigo_localizador FROM vendas v
-            JOIN clientes c ON c.id=v.cliente_id
-            WHERE v.codigo_localizador=? AND lower(c.email)=?''', (codigo, email)).fetchone()
-        conn.close()
+        with closing(get_db()) as conn:
+            if HOSTED_DEMO:
+                venda = conn.execute(
+                    "SELECT codigo_localizador FROM vendas WHERE codigo_localizador=?", (codigo,)
+                ).fetchone()
+            else:
+                email = request.form.get("email", "").strip().lower()
+                venda = conn.execute("""SELECT v.codigo_localizador FROM vendas v
+                    JOIN clientes c ON c.id=v.cliente_id
+                    WHERE v.codigo_localizador=? AND lower(c.email)=?""", (codigo, email)).fetchone()
         if venda:
-            return redirect(url_for('confirmacao', codigo_localizador=venda['codigo_localizador']))
-        flash('Não encontramos esse pedido. Confira o localizador e o e-mail.', 'warning')
+            return redirect(url_for("confirmacao", codigo_localizador=venda["codigo_localizador"]))
+        if HOSTED_DEMO:
+            flash("Não encontramos esse pedido. Confira o código localizador.", "warning")
+        else:
+            flash("Não encontramos esse pedido. Confira o localizador e o e-mail.", "warning")
     return render_template('meus_ingressos.html')
 
 @app.route("/evento/<int:evento_id>")
@@ -226,13 +260,13 @@ def evento_detalhes(evento_id):
     cursor.execute(
         """
         SELECT s.*, sa.nome as sala_nome, sa.tipo as sala_tipo,
-               DATE(s.data_hora) as data_apenas
+               substr(s.data_hora, 1, 10) as data_apenas
         FROM sessoes s
         JOIN salas sa ON s.sala_id = sa.id
-        WHERE s.evento_id = ? AND s.ativa = 1 AND s.data_hora > datetime('now','localtime')
+        WHERE s.evento_id = ? AND s.ativa = 1 AND s.data_hora > ?
         ORDER BY s.data_hora ASC
         """,
-        (evento_id,)
+        (evento_id, cinema_stamp())
     )
     sessoes_raw = cursor.fetchall()
 
@@ -268,9 +302,9 @@ def sessao_assentos(sessao_id):
         JOIN eventos e ON s.evento_id = e.id
         JOIN categorias c ON e.categoria_id = c.id
         JOIN salas sa ON s.sala_id = sa.id
-        WHERE s.id = ? AND s.ativa = 1 AND s.data_hora > datetime('now','localtime')
+        WHERE s.id = ? AND s.ativa = 1 AND s.data_hora > ?
         """,
-        (sessao_id,)
+        (sessao_id, cinema_stamp())
     )
     sessao = cursor.fetchone()
 
@@ -424,7 +458,7 @@ def checkout():
         ids_lista
     )
     assentos_db = {a["id"]: a for a in cursor.fetchall()}
-    if (not sessao["ativa"] or sessao["data_hora"] <= datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    if (not sessao["ativa"] or sessao["data_hora"] <= cinema_stamp()
         or len(assentos_db) != len(ids_lista)
         or any(a["sala_id"] != sessao["sala_id"] or not a["ativo"] for a in assentos_db.values())
         or any(t not in ("INTEIRA", "MEIA") for t in tipos_lista)):
@@ -610,28 +644,28 @@ def api_finalizar_compra():
     dados = request.get_json(silent=True) or request.form.to_dict()
     if not isinstance(dados, dict):
         return jsonify(sucesso=False, mensagem="Pedido inválido."), 400
-    for field in ("nome", "cpf", "email", "telefone"):
-        if not isinstance(dados.get(field, ""), str):
-            return jsonify(sucesso=False, mensagem="Dados cadastrais inválidos."), 400
-
     sessao_id = dados.get("sessao_id")
-    nome = dados.get("nome", "").strip()
-    cpf = dados.get("cpf", "").strip()
-    email = dados.get("email", "").strip()
-    telefone = dados.get("telefone", "").strip()
     forma_pagamento = dados.get("forma_pagamento", "PIX")
-
-    assentos_req = dados.get("assentos", []) # lista de dicts ou string separada
+    assentos_req = dados.get("assentos", [])
     bomboniere_req = dados.get("bomboniere", [])
 
-    if not sessao_id or not nome or not cpf or not email:
-        return jsonify({"sucesso": False, "mensagem": "Dados cadastrais incompletos."}), 400
-
+    if not sessao_id:
+        return jsonify(sucesso=False, mensagem="Selecione uma sessão."), 400
     if forma_pagamento not in ("PIX", "CARTAO_CREDITO", "BALCAO"):
         return jsonify(sucesso=False, mensagem="Forma de pagamento inválida."), 400
-    cpf = re.sub(r"\D", "", cpf)
-    if len(cpf) != 11 or len(nome) < 3 or len(nome) > 120 or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
-        return jsonify(sucesso=False, mensagem="Confira o nome, o CPF de 11 dígitos e o e-mail."), 400
+
+    if HOSTED_DEMO:
+        buyer_tag = secrets.token_hex(8)
+        nome, cpf, email, telefone = "Visitante da demonstração", buyer_tag, f"{buyer_tag}@cinesenai.example", ""
+    else:
+        fields = [dados.get(field, "") for field in ("nome", "cpf", "email", "telefone")]
+        if not all(isinstance(field, str) for field in fields):
+            return jsonify(sucesso=False, mensagem="Dados cadastrais inválidos."), 400
+        nome, cpf, email, telefone = (field.strip() for field in fields)
+        cpf = re.sub(r"\D", "", cpf)
+        if len(cpf) != 11 or len(nome) < 3 or len(nome) > 120 or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
+            return jsonify(sucesso=False, mensagem="Confira o nome, o CPF de 11 dígitos e o e-mail."), 400
+
     try:
         sessao_id = int(sessao_id)
         if isinstance(assentos_req, str):
@@ -660,7 +694,7 @@ def api_finalizar_compra():
 
     try:
         # Inicia transação explícita
-        cursor.execute("BEGIN IMMEDIATE")
+        begin_write(conn)
 
         # 1. Verifica se a sessão existe e está ativa
         cursor.execute(
@@ -669,9 +703,9 @@ def api_finalizar_compra():
             FROM sessoes s
             JOIN eventos e ON s.evento_id = e.id
             JOIN categorias cat ON e.categoria_id = cat.id
-            WHERE s.id = ? AND s.ativa = 1 AND s.data_hora > datetime('now','localtime')
+            WHERE s.id = ? AND s.ativa = 1 AND s.data_hora > ?
             """,
-            (sessao_id,)
+            (sessao_id, cinema_stamp())
         )
         sessao = cursor.fetchone()
         if not sessao:
@@ -732,10 +766,10 @@ def api_finalizar_compra():
             )
         else:
             cursor.execute(
-                "INSERT INTO clientes (nome, cpf, email, telefone) VALUES (?, ?, ?, ?)",
+                "INSERT INTO clientes (nome, cpf, email, telefone) VALUES (?, ?, ?, ?) RETURNING id",
                 (nome, cpf, email, telefone)
             )
-            cliente_id = cursor.lastrowid
+            cliente_id = cursor.fetchone()["id"]
 
         # 5. Calcula Totais
         total_ingressos = 0.0
@@ -783,11 +817,12 @@ def api_finalizar_compra():
             """
             INSERT INTO vendas
             (cliente_id, sessao_id, codigo_localizador, data_venda, total_ingressos, total_bomboniere, total_geral, forma_pagamento, status)
-            VALUES (?, ?, ?, datetime('now','localtime'), ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            RETURNING id
             """,
-            (cliente_id, sessao_id, codigo_localizador, total_ingressos, total_bomboniere, total_geral, forma_pagamento, "PENDENTE" if forma_pagamento == "BALCAO" else "APROVADO")
+            (cliente_id, sessao_id, codigo_localizador, cinema_stamp(), total_ingressos, total_bomboniere, total_geral, forma_pagamento, "PENDENTE" if forma_pagamento == "BALCAO" else "APROVADO")
         )
-        venda_id = cursor.lastrowid
+        venda_id = cursor.fetchone()["id"]
 
         # 8. Registra Ingressos
         for sid, aid, tipo, preco in ingressos_inserir:
@@ -822,7 +857,7 @@ def api_finalizar_compra():
         conn.rollback()
         conn.close()
         return jsonify(sucesso=False, mensagem=str(e)), 400
-    except sqlite3.IntegrityError:
+    except (sqlite3.IntegrityError, psycopg.IntegrityError):
         conn.rollback()
         conn.close()
         return jsonify(sucesso=False, mensagem="Este lugar acabou de ser ocupado. Escolha outro assento."), 409
@@ -878,12 +913,12 @@ def admin_dashboard():
         SELECT s.id as sessao_id, s.data_hora, s.formato, s.idioma, s.preco_base,
                e.titulo as evento_titulo, sa.nome as sala_nome, sa.capacidade,
                COUNT(i.id) as ingressos_vendidos,
-               ROUND((CAST(COUNT(i.id) AS REAL) / sa.capacidade) * 100, 1) as taxa_ocupacao
+               CAST(ROUND((CAST(COUNT(i.id) AS NUMERIC) * 100.0) / sa.capacidade, 1) AS REAL) as taxa_ocupacao
         FROM sessoes s
         JOIN eventos e ON s.evento_id = e.id
         JOIN salas sa ON s.sala_id = sa.id
         LEFT JOIN ingressos i ON i.sessao_id = s.id
-        GROUP BY s.id
+        GROUP BY s.id, s.data_hora, s.formato, s.idioma, s.preco_base, e.titulo, sa.nome, sa.capacidade
         ORDER BY s.data_hora ASC
         """
     )
@@ -969,13 +1004,32 @@ def admin_novo_evento():
         flash("Por favor, preencha ao menos o Título, Gênero e Sinopse da obra.", "warning")
         return redirect(url_for("admin_dashboard"))
 
+    if HOSTED_DEMO:
+        try:
+            if any(url and (urlsplit(url).scheme != "https" or not urlsplit(url).hostname)
+                   for url in (poster_url, banner_url)):
+                raise ValueError("Use imagens com endereço HTTPS.")
+            trailer = urlsplit(trailer_url)
+            if trailer_url and (trailer.scheme != "https" or trailer.netloc not in
+                                ("www.youtube.com", "www.youtube-nocookie.com")
+                                or not re.fullmatch(r"/embed/[a-zA-Z0-9_-]{11}", trailer.path)):
+                raise ValueError("Informe um link de incorporação do YouTube.")
+        except ValueError as exc:
+            flash(str(exc), "warning")
+            return redirect(url_for("admin_dashboard"))
+
     if not poster_url:
         poster_url = "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=600&q=80"
     if not banner_url:
         banner_url = "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1600&q=80"
 
+    conn = None
     try:
+        duracao = int(duracao)
+        if HOSTED_DEMO and not 30 <= duracao <= 360:
+            raise ValueError("Informe uma duração de 30 a 360 minutos.")
         conn = get_db()
+        begin_write(conn)
         cursor = conn.cursor()
         cursor.execute(
             """
@@ -987,15 +1041,17 @@ def admin_novo_evento():
             """,
             (
                 categoria_id, titulo, titulo_original, sinopse, classificacao,
-                int(duracao), genero, diretor, elenco, banner_url, poster_url,
+                duracao, genero, diretor, elenco, banner_url, poster_url,
                 trailer_url, em_destaque, status
             )
         )
         conn.commit()
-        conn.close()
         flash(f"Obra '{titulo}' cadastrada com sucesso no catálogo!", "success")
     except Exception as e:
         flash(f"Erro ao cadastrar obra: {str(e)}", "danger")
+    finally:
+        if conn is not None:
+            conn.close()
 
     return redirect(url_for("admin_dashboard"))
 
@@ -1009,6 +1065,7 @@ def admin_evento_status(evento_id):
     cursor = conn.cursor()
 
     try:
+        begin_write(conn)
         if acao == "excluir":
             cursor.execute("SELECT COUNT(*) FROM sessoes WHERE evento_id = ?", (evento_id,))
             qtd_sessoes = cursor.fetchone()[0]
@@ -1048,15 +1105,13 @@ def admin_nova_sessao():
         if not 0 < preco_base <= 10000 or idioma not in ('DUB', 'LEG', 'NAC'):
             raise ValueError('Preço ou idioma inválido.')
         conn = get_db()
+        begin_write(conn)
         cursor = conn.cursor()
         evento = cursor.execute('SELECT duracao FROM eventos WHERE id=?', (evento_id,)).fetchone()
         if not evento:
             raise ValueError('Evento não encontrado.')
-        conflito = cursor.execute('''SELECT 1 FROM sessoes s JOIN eventos e ON e.id=s.evento_id
-            WHERE s.sala_id=? AND s.ativa=1 AND s.data_hora < datetime(?, '+' || ? || ' minutes')
-            AND datetime(s.data_hora, '+' || (e.duracao+20) || ' minutes') > ?''',
-            (sala_id, data_hora, evento['duracao']+20, data_hora)).fetchone()
-        if conflito:
+        if session_conflicts(conn, sala_id, datetime.fromisoformat(data_hora),
+                             evento["duracao"], active_only=True):
             raise ValueError('A sala já tem uma sessão nesse período. Considere a duração e 20 minutos de intervalo.')
         cursor.execute(
             """
@@ -1081,6 +1136,7 @@ def admin_sessao_toggle(sessao_id):
     conn = get_db()
     cursor = conn.cursor()
     try:
+        begin_write(conn)
         cursor.execute("UPDATE sessoes SET ativa = CASE WHEN ativa = 1 THEN 0 ELSE 1 END WHERE id = ?", (sessao_id,))
         conn.commit()
         flash("Disponibilidade da sessão alternada com sucesso!", "success")
@@ -1097,6 +1153,7 @@ def admin_sessao_excluir(sessao_id):
     conn = get_db()
     cursor = conn.cursor()
     try:
+        begin_write(conn)
         cursor.execute("SELECT COUNT(*) FROM ingressos WHERE sessao_id = ?", (sessao_id,))
         ingressos_vendidos = cursor.fetchone()[0]
         if ingressos_vendidos > 0:
@@ -1116,7 +1173,10 @@ def admin_sessao_excluir(sessao_id):
 @app.route("/admin/reset-dados", methods=["POST"])
 def admin_reset_dados():
     """Restaura o banco de dados para os dados padrão de demonstração."""
-    init_db(force_recreate=True)
+    if HOSTED_DEMO:
+        reset_hosted_database()
+    else:
+        init_db(force_recreate=True)
     flash("Banco de dados restaurado com sucesso com os dados padrão do SENAI!", "info")
     return redirect(url_for("admin_dashboard"))
 

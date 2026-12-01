@@ -135,7 +135,7 @@
                         </td>
                         <td>
                             <div style="font-weight: 600;">{{ v.cliente_nome }}</div>
-                            <div style="font-size: 0.75rem; color: var(--text-muted);">{{ v.cliente_email }}</div>
+                            {% if not hosted_demo %}<div style="font-size: 0.75rem; color: var(--text-muted);">{{ v.cliente_email }}</div>{% endif %}
                         </td>
                         <td>
                             <div style="font-weight: 600;">{{ v.evento_titulo }}</div>

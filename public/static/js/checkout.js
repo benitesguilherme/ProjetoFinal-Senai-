@@ -244,6 +244,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 6. Finalização da Compra com Validação e Chamada Assíncrona
     const checkoutForm = document.getElementById('checkoutForm');
+    const hostedDemo = checkoutForm?.dataset.hostedDemo === 'true';
     const submitBtn = document.getElementById('btnFinalizarCompra');
     const alertBox = document.getElementById('checkoutAlertBox');
 
@@ -257,18 +258,18 @@ document.addEventListener('DOMContentLoaded', () => {
             const email = document.getElementById('inputEmail')?.value.trim();
             const telefone = document.getElementById('inputTelefone')?.value.trim();
 
-            if (!nome || !cpf || !email || !telefone) {
+            if (!hostedDemo && (!nome || !cpf || !email || !telefone)) {
                 mostrarAlerta('Por favor, preencha todos os campos de identificação (Nome, CPF, E-mail e Telefone).', 'warning');
                 return;
             }
 
-            if (cpf.length < 14) {
+            if (!hostedDemo && cpf.length < 14) {
                 mostrarAlerta('Informe o CPF de demonstração no formato 000.000.000-00.', 'warning');
                 return;
             }
 
             // Validação estrita se o método for Cartão de Crédito
-            if (selectedPaymentMethod === 'CARTAO_CREDITO') {
+            if (!hostedDemo && selectedPaymentMethod === 'CARTAO_CREDITO') {
                 const cNumero = cardNumInput?.value.replace(/\D/g, '') || '';
                 const cNome = cardNameInput?.value.trim() || '';
                 const cValidade = cardExpInput?.value.trim() || '';

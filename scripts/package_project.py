@@ -9,8 +9,8 @@ from zipfile import ZipFile, ZIP_DEFLATED
 ROOT=Path(__file__).resolve().parents[1]
 DEST=ROOT/'entrega'/'CineSENAI-projeto-completo.zip'
 DEST.parent.mkdir(exist_ok=True)
-files=[ROOT/name for name in ('app.py','README.md','requirements.txt','run.bat','.gitignore')]
-for folder in ('database','templates','static','docs','tests','scripts'):
+files=[ROOT/name for name in ('app.py','README.md','requirements.txt','run.bat','.gitignore','vercel.json','.vercelignore')]
+for folder in ('database','templates','public','docs','tests','scripts'):
     files.extend(p for p in (ROOT/folder).rglob('*') if p.is_file()
                  and '__pycache__' not in p.parts and p.suffix not in ('.db','.pyc')
                  and not p.name.startswith('cinema.db') and p.name != 'seed.sql')

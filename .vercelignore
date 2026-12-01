@@ -1,0 +1,15 @@
+.venv/
+.vercel/
+.env*
+__pycache__/
+**/__pycache__/
+.backups/
+*.log
+.server.pid
+database/*.db
+database/*.db-*
+entrega/
+*.aab
+tests/
+scripts/
+docs/previews/

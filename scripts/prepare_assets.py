@@ -41,7 +41,7 @@ def download(item):
 
     name, url = item
 
-    dest = ROOT / 'static' / 'images' / name
+    dest = ROOT / 'public' / 'static' / 'images' / name
 
     if dest.exists():
 
@@ -73,7 +73,7 @@ def download(item):
 
 if __name__ == '__main__':
 
-    (ROOT / 'static' / 'images').mkdir(exist_ok=True)
+    (ROOT / 'public' / 'static' / 'images').mkdir(exist_ok=True)
 
     with ThreadPoolExecutor(max_workers=5) as pool:
 
@@ -81,4 +81,4 @@ if __name__ == '__main__':
 
             print(result)
 
-    (ROOT / 'static' / 'images' / 'sources.json').write_text(json.dumps(ASSETS, indent=2), encoding='utf-8')
+    (ROOT / 'public' / 'static' / 'images' / 'sources.json').write_text(json.dumps(ASSETS, indent=2), encoding='utf-8')
