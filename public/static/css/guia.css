@@ -260,3 +260,34 @@
     flex-wrap: wrap;
     gap: 2px 18px;
 }
+
+@media (max-width: 480px) {
+    .diagram-bar {
+        gap: 4px;
+    }
+
+    .diagram-controls:not([hidden]) {
+        display: grid;
+        width: 100%;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .diagram-controls button {
+        padding-inline: 4px;
+    }
+
+    .diagram-bar a, .guide-links a {
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+    }
+
+    .guide-dictionary summary {
+        min-height: 44px;
+        padding: 11px 0;
+    }
+
+    .diagram-viewport {
+        overscroll-behavior-x: contain;
+    }
+}

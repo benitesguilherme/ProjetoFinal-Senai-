@@ -25,8 +25,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     tabButtons.forEach(tab => {
         tab.addEventListener('click', () => {
-            tabButtons.forEach(t => t.classList.remove('active'));
-            tab.classList.add('active');
+            tabButtons.forEach(button => {
+                const active = button === tab;
+                button.classList.toggle('active', active);
+                button.setAttribute('aria-pressed', String(active));
+            });
 
             const categoria = tab.dataset.categoria;
             productCards.forEach(card => {

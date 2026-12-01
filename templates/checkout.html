@@ -2,9 +2,13 @@
 
 {% block title %}Checkout & Pagamento | CineSENAI & Teatro{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/compra.css') }}">
+{% endblock %}
+
 {% block content %}
 
-<div class="container" style="padding: 30px 0 60px 0;">
+<div class="container purchase-page purchase-checkout">
 
     <!-- Fluxo de Progresso -->
 
@@ -30,7 +34,7 @@
 
         <div class="step-divider"></div>
 
-        <div class="step-item active">
+        <div class="step-item active" aria-current="step">
 
             <div class="step-bubble"><i class="fa-solid fa-credit-card"></i></div>
 
@@ -116,7 +120,7 @@
 
                             <label style="display: block; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 6px;">CPF (para emissão do ingresso) *</label>
 
-                            <input type="text" id="inputCpf" required placeholder="000.000.000-00" maxlength="14" 
+                            <input type="text" id="inputCpf" inputmode="numeric" required placeholder="000.000.000-00" maxlength="14"
 
                                    style="width: 100%; background: var(--bg-secondary); border: 1px solid var(--border-color); color: #fff; padding: 12px 16px; border-radius: var(--radius-sm); outline: none;">
 
@@ -126,7 +130,7 @@
 
                             <label style="display: block; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 6px;">Telefone / Celular *</label>
 
-                            <input type="text" id="inputTelefone" required placeholder="(11) 98765-4321" maxlength="15" 
+                            <input type="text" id="inputTelefone" inputmode="tel" required placeholder="(11) 98765-4321" maxlength="15"
 
                                    style="width: 100%; background: var(--bg-secondary); border: 1px solid var(--border-color); color: #fff; padding: 12px 16px; border-radius: var(--radius-sm); outline: none;">
 
@@ -161,9 +165,9 @@
 
                     <!-- Seletor de Métodos de Pagamento -->
 
-                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px;">
+                    <div class="purchase-payment-methods" role="group" aria-label="Forma de pagamento simulada">
 
-                        <div class="payment-method-radio-card selected" data-method="PIX" 
+                        <div class="payment-method-radio-card selected" data-method="PIX" aria-pressed="true" aria-controls="section-PIX"
 
                              style="background: var(--bg-secondary); border: 2px solid var(--accent-gold); border-radius: var(--radius-md); padding: 18px; text-align: center; cursor: pointer; transition: var(--transition);">
 
@@ -175,7 +179,7 @@
 
                         </div>
 
-                        <div class="payment-method-radio-card" data-method="CARTAO_CREDITO"
+                        <div class="payment-method-radio-card" data-method="CARTAO_CREDITO" aria-pressed="false" aria-controls="section-CARTAO_CREDITO"
 
                              style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 18px; text-align: center; cursor: pointer; transition: var(--transition);">
 
@@ -187,7 +191,7 @@
 
                         </div>
 
-                        <div class="payment-method-radio-card" data-method="BALCAO"
+                        <div class="payment-method-radio-card" data-method="BALCAO" aria-pressed="false" aria-controls="section-BALCAO"
 
                              style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 18px; text-align: center; cursor: pointer; transition: var(--transition);">
 
@@ -195,7 +199,7 @@
 
                             <div style="font-weight: 700; font-size: 0.95rem;">Bilheteria / Balcão</div>
 
-                            <div style="font-size: 0.75rem; color: var(--text-muted);">Pague no Guichê</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">Reserva simulada</div>
 
                         </div>
 
@@ -340,7 +344,7 @@
 
                                     <div style="position: relative;">
 
-                                        <input type="text" id="cardNumero" aria-label="Número do cartão de demonstração" placeholder="0000 0000 0000 0000" maxlength="19"
+                                        <input type="text" id="cardNumero" inputmode="numeric" aria-label="Número do cartão de demonstração" placeholder="0000 0000 0000 0000" maxlength="19"
 
                                                style="width: 100%; background: var(--bg-secondary); border: 1px solid var(--border-color); color: #fff; padding: 10px 14px; border-radius: var(--radius-sm); outline: none;">
 
@@ -370,7 +374,7 @@
 
                                         <label style="font-size: 0.82rem; color: var(--text-secondary); display: block; margin-bottom: 4px;">Validade (MM/AA) *</label>
 
-                                        <input type="text" id="cardValidade" placeholder="MM/AA" maxlength="5"
+                                        <input type="text" id="cardValidade" inputmode="numeric" placeholder="MM/AA" maxlength="5"
 
                                                style="width: 100%; background: var(--bg-secondary); border: 1px solid var(--border-color); color: #fff; padding: 10px 14px; border-radius: var(--radius-sm); outline: none;">
 
@@ -382,7 +386,7 @@
 
                                         <label style="font-size: 0.82rem; color: var(--text-secondary); display: block; margin-bottom: 4px;">CVV *</label>
 
-                                        <input type="text" id="cardCvv" placeholder="123" maxlength="4"
+                                        <input type="text" id="cardCvv" inputmode="numeric" placeholder="123" maxlength="4"
 
                                                style="width: 100%; background: var(--bg-secondary); border: 1px solid var(--border-color); color: #fff; padding: 10px 14px; border-radius: var(--radius-sm); outline: none;">
 
@@ -431,11 +435,16 @@
 
             </form>
 
+            <a class="btn btn-outline purchase-checkout-review" href="#resumo-pagamento">
+                <span>Revisar pedido</span>
+                <strong>{{ total_geral|moeda }}</strong>
+            </a>
+
         </div>
 
         <!-- Barra Lateral de Resumo Final do Pedido -->
 
-        <aside class="seatmap-sidebar-card">
+        <aside class="seatmap-sidebar-card" id="resumo-pagamento" tabindex="-1" aria-label="Resumo e confirmação do pedido">
 
             <div class="sidebar-session-info">
 

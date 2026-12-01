@@ -1,0 +1,149 @@
+@media (max-width: 760px) {
+    html {
+        scroll-padding-top: 112px;
+    }
+
+    .topline .container {
+        padding-block: 5px;
+        color: #c4b8be;
+        font-size: .57rem;
+        letter-spacing: .11em;
+        text-align: center;
+    }
+
+    .navbar {
+        padding: 7px 0 4px;
+    }
+
+    .navbar .nav-container {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 10px;
+        row-gap: 5px;
+        padding-inline: clamp(12px, 4vw, 22px);
+    }
+
+    .nav-container .wordmark {
+        min-height: 44px;
+        justify-self: start;
+    }
+
+    .nav-container .my-tickets {
+        min-height: 44px;
+        padding: 6px 10px;
+        font-size: .72rem;
+        text-align: center;
+    }
+
+    .nav-container .my-tickets[aria-current='page'] {
+        border-color: #f17a82;
+        background: #3f2127;
+    }
+
+    .navbar .nav-container > nav {
+        grid-column: 1 / -1;
+        min-width: 0;
+    }
+
+    .navbar .nav-links {
+        display: grid !important;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 3px;
+        align-items: stretch;
+        margin: 0;
+    }
+
+    .navbar .nav-links a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        height: 100%;
+        padding: 4px 3px;
+        border-radius: 6px;
+        color: #ddd2d8;
+        font-size: clamp(.69rem, 3vw, .84rem);
+        line-height: 1.18;
+        overflow-wrap: anywhere;
+        text-align: center;
+        white-space: normal;
+    }
+
+    .navbar .nav-links a:active,
+    .navbar .nav-links a.active {
+        background: #402429;
+        color: #fff;
+    }
+
+    .navbar .nav-links a.active::after {
+        content: none;
+    }
+
+    .navbar .nav-links a:focus-visible,
+    .nav-container .my-tickets:focus-visible {
+        outline-offset: -3px;
+    }
+
+    .footer-content {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 17px;
+        padding-bottom: 20px;
+    }
+
+    .footer-content .wordmark {
+        justify-self: start;
+    }
+
+    .footer-content nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 12px;
+        padding: 7px 0;
+        border-block: 1px solid var(--border-color);
+        font-size: .84rem;
+        color: #cdc2c9;
+    }
+
+    .footer-content nav a {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding-block: 4px;
+    }
+
+    .footer-bottom {
+        padding: 12px 0 18px;
+        font-size: .71rem;
+    }
+}
+
+@media (max-width: 360px) {
+    .nav-container .wordmark small {
+        letter-spacing: 2px;
+    }
+
+    .nav-container .my-tickets {
+        gap: 5px;
+    }
+}
+
+@media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+    html {
+        scroll-padding-top: 20px;
+    }
+
+    .navbar {
+        position: static;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .navbar {
+        transition: none;
+    }
+}

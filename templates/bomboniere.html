@@ -2,8 +2,12 @@
 
 {% block title %}Lanches e combos | CineSENAI & Teatro{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/compra.css') }}">
+{% endblock %}
+
 {% block content %}
-<div class="container" style="padding: 30px 0 60px 0;">
+<div class="container purchase-page purchase-snacks">
 
     <!-- Fluxo de Progresso -->
     <div class="checkout-progress-bar">
@@ -12,7 +16,7 @@
             <span>1. Assentos</span>
         </div>
         <div class="step-divider"></div>
-        <div class="step-item active">
+        <div class="step-item active" aria-current="step">
             <div class="step-bubble"><i class="fa-solid fa-bowl-food"></i></div>
             <span>2. Lanches</span>
         </div>
@@ -54,42 +58,40 @@
         <!-- Lista de Produtos da Bomboniere -->
         <div>
             <div style="margin-bottom: 24px;">
-                <h1 style="font-size: 2rem; margin-bottom: 8px; display: flex; align-items: center; gap: 12px;">
-                    <i class="fa-solid fa-popcorn" style="color: var(--accent-gold);"></i> Lanches e combos
-                </h1>
+                <h1 style="font-size: 2rem; margin-bottom: 8px;">Lanches e combos</h1>
                 <p style="color: var(--text-secondary); font-size: 0.95rem;">
-                    Pipocas crocantes na manteiga, combos exclusivos e guloseimas para a sua sessão perfeita!
+                    Adicione algo para a sessão ou continue apenas com os ingressos.
                 </p>
             </div>
 
             <!-- Abas de Categorias de Produtos -->
-            <div class="filter-tabs" style="margin-bottom: 28px; display: inline-flex;">
-                <button type="button" class="snack-tab-btn filter-tab-btn active" data-categoria="todos">
-                    Todos os Produtos
+            <div class="filter-tabs purchase-products-filter" role="group" aria-label="Categorias de produtos">
+                <button type="button" class="snack-tab-btn filter-tab-btn active" data-categoria="todos" aria-pressed="true">
+                    Todos
                 </button>
-                <button type="button" class="snack-tab-btn filter-tab-btn" data-categoria="Combos">
+                <button type="button" class="snack-tab-btn filter-tab-btn" data-categoria="Combos" aria-pressed="false">
                     <i class="fa-solid fa-fire"></i> Combos
                 </button>
-                <button type="button" class="snack-tab-btn filter-tab-btn" data-categoria="Pipocas">
+                <button type="button" class="snack-tab-btn filter-tab-btn" data-categoria="Pipocas" aria-pressed="false">
                     Pipocas
                 </button>
-                <button type="button" class="snack-tab-btn filter-tab-btn" data-categoria="Bebidas">
+                <button type="button" class="snack-tab-btn filter-tab-btn" data-categoria="Bebidas" aria-pressed="false">
                     Bebidas
                 </button>
-                <button type="button" class="snack-tab-btn filter-tab-btn" data-categoria="Doces & Chocolates">
-                    Doces & Chocolates
+                <button type="button" class="snack-tab-btn filter-tab-btn" data-categoria="Doces & Chocolates" aria-pressed="false">
+                    Doces
                 </button>
             </div>
 
             <!-- Grid de Produtos -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px;">
+            <div class="purchase-products">
                 {% for p in produtos %}
                 <div class="snack-product-card" 
                      data-categoria="{{ p.categoria }}"
                      style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); overflow: hidden; display: flex; flex-direction: column; transition: var(--transition);">
                     
-                    <div style="position: relative; height: 160px; overflow: hidden; background: #000;">
-                        <img src="{{ p.imagem_url }}" alt="{{ p.nome }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    <div class="purchase-product-image">
+                        <img src="{{ p.imagem_url }}" alt="" loading="lazy" width="320" height="160">
                         {% if p.destaque %}
                         <span class="badge-tag badge-destaque" style="position: absolute; top: 12px; left: 12px; font-size: 0.7rem;">
                             <i class="fa-solid fa-fire"></i> Mais Vendido
@@ -100,13 +102,13 @@
                         </span>
                     </div>
 
-                    <div style="padding: 18px; display: flex; flex-direction: column; flex: 1;">
+                    <div class="purchase-product-details">
                         <h3 style="font-size: 1.1rem; margin-bottom: 6px;">{{ p.nome }}</h3>
                         <p style="color: var(--text-secondary); font-size: 0.83rem; line-height: 1.5; margin-bottom: 16px; flex: 1;">
                             {{ p.descricao }}
                         </p>
 
-                        <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: auto;">
+                        <div class="purchase-product-controls">
                             <div>
                                 <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">Valor Unitário</span>
                                 <span style="font-size: 1.15rem; font-weight: 800; color: var(--accent-gold);">
@@ -115,9 +117,9 @@
                             </div>
 
                             <!-- Contador Interativo (+ e -) -->
-                            <div style="display: flex; align-items: center; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-full); padding: 3px;">
+                            <div class="purchase-quantity">
                                 <button type="button" 
-                                        class="btn-counter-minus" 
+                                        class="btn-counter-minus" aria-label="Remover uma unidade de {{ p.nome }}"
                                         data-product-id="{{ p.id }}" 
                                         data-product-name="{{ p.nome }}" 
                                         data-product-price="{{ p.preco }}"
@@ -125,14 +127,10 @@
                                     -
                                 </button>
                                 
-                                <input type="text" 
-                                       id="qtd-input-{{ p.id }}" 
-                                       value="0" 
-                                       readonly 
-                                       style="width: 36px; text-align: center; background: none; border: none; color: #fff; font-weight: 700; font-size: 0.95rem;">
+                                <output id="qtd-input-{{ p.id }}" aria-label="Quantidade de {{ p.nome }}">0</output>
                                 
                                 <button type="button" 
-                                        class="btn-counter-plus" 
+                                        class="btn-counter-plus" aria-label="Adicionar uma unidade de {{ p.nome }}"
                                         data-product-id="{{ p.id }}" 
                                         data-product-name="{{ p.nome }}" 
                                         data-product-price="{{ p.preco }}"
@@ -149,7 +147,7 @@
         </div>
 
         <!-- Barra Lateral de Resumo Completo -->
-        <aside class="seatmap-sidebar-card">
+        <aside class="seatmap-sidebar-card" id="resumo-lanches" tabindex="-1" aria-label="Resumo do pedido">
             <div class="sidebar-session-info">
                 <img src="{{ artwork_url(sessao, 'poster_url', 'evento_titulo') }}" alt="{{ sessao.evento_titulo }}" class="sidebar-poster">
                 <div class="sidebar-session-details">
@@ -194,21 +192,26 @@
                     <span>Subtotal dos lanches:</span>
                     <span id="subtotalBomboniereVal">R$ 0,00</span>
                 </div>
-                <div class="total-row grand-total">
-                    <span>Total do Pedido:</span>
-                    <span id="checkoutGrandTotalVal" class="grand-total-val">
-                        {{ ns.subtotal_ingressos|moeda }}
-                    </span>
+                <div class="purchase-bar">
+                    <div class="total-row grand-total purchase-bar-total">
+                        <span>Total do pedido</span>
+                        <span id="checkoutGrandTotalVal" class="grand-total-val">
+                            {{ ns.subtotal_ingressos|moeda }}
+                        </span>
+                    </div>
+                    <a href="#resumo-lanches" class="purchase-review-link">Ver resumo</a>
+                    <div class="purchase-bar-actions">
+                        <button id="btnAvancarCheckout" type="button" class="btn btn-primary">
+                            <span class="purchase-desktop-label">Avançar para Pagamento</span>
+                            <span class="purchase-mobile-label">Ir ao pagamento</span>
+                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </button>
+                        <button id="btnPularCheckout" type="button" class="btn btn-outline">
+                            <span class="purchase-desktop-label">Continuar só com ingressos</span>
+                            <span class="purchase-mobile-label">Só ingressos</span>
+                        </button>
+                    </div>
                 </div>
-
-                <button id="btnAvancarCheckout" type="button" class="btn btn-primary" style="width: 100%; margin-top: 12px;">
-                    <span>Avançar para Pagamento</span>
-                    <i class="fa-solid fa-arrow-right"></i>
-                </button>
-
-                <button id="btnPularCheckout" type="button" class="btn btn-outline" style="width: 100%; font-size: 0.85rem;">
-                    <span>Continuar só com ingressos</span>
-                </button>
             </div>
         </aside>
 

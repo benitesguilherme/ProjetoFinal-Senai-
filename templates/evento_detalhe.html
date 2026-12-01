@@ -4,19 +4,20 @@
 
 {% block extra_css %}
 {% if evento.categoria_slug == 'cinema' %}{% include '_film_motion.html' %}{% endif %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/evento-mobile.css') }}" media="(max-width: 760px), (max-height: 500px) and (orientation: landscape) and (pointer: coarse)">
 {% endblock %}
 
 {% block content %}
-<div class="container" style="padding-top: 30px;">
+<div class="container event-page" style="padding-top: 30px;">
 
     <!-- Breadcrumb -->
-    <div style="margin-bottom: 20px; font-size: 0.85rem; color: var(--text-muted); display: flex; align-items: center; gap: 8px;">
-        <a href="{{ url_for('index') }}" style="color: var(--text-secondary);"><i class="fa-solid fa-house"></i> Início</a>
-        <span>&bull;</span>
+    <nav class="event-breadcrumb" aria-label="Caminho da página" style="margin-bottom: 20px; font-size: 0.85rem; color: var(--text-muted); display: flex; align-items: center; gap: 8px;">
+        <a href="{{ url_for('index') }}" style="color: var(--text-secondary);"><i class="fa-solid fa-house" aria-hidden="true"></i> Início</a>
+        <span aria-hidden="true">&bull;</span>
         <a href="{{ url_for('index', categoria=evento.categoria_slug) }}" style="color: var(--text-secondary);">{{ evento.categoria_nome }}</a>
-        <span>&bull;</span>
-        <span style="color: var(--text-primary); font-weight: 600;">{{ evento.titulo }}</span>
-    </div>
+        <span aria-hidden="true">&bull;</span>
+        <span aria-current="page" style="color: var(--text-primary); font-weight: 600;">{{ evento.titulo }}</span>
+    </nav>
 
     <!-- Header do Evento com Backdrop e Ficha Técnica -->
     <div class="detail-hero-banner{% if evento.categoria_slug == 'teatro' %} detail-stage{% elif evento.categoria_slug == 'cinema' %} film-detail{% endif %}">
@@ -27,7 +28,7 @@
             <img src="{{ artwork_url(evento, 'poster_url') }}" alt="{{ evento.titulo }}" class="detail-poster-img"{% if evento.categoria_slug == 'cinema' %} data-film-art="{{ url_for('evento_detalhes', evento_id=evento.id) }}" fetchpriority="high"{% endif %}>
 
             <div class="detail-info-block">
-                <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <div class="detail-meta" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
                     <span class="badge-tag badge-category">{{ evento.categoria_nome }}</span>
                     <span class="badge-rating rating-{{ evento.classificacao|lower }}" title="Classificação Indicativa">
                         {{ evento.classificacao }}
@@ -42,7 +43,7 @@
 
                 <h1 class="detail-title">{{ evento.titulo }}</h1>
                 {% if evento.titulo_original %}
-                <p style="color: var(--accent-gold); font-size: 1.15rem; margin-top: -8px;">{{ evento.titulo_original }}</p>
+                <p class="detail-original-title" style="color: var(--accent-gold); font-size: 1.15rem; margin-top: -8px;">{{ evento.titulo_original }}</p>
                 {% endif %}
 
                 <p class="detail-synopsis" style="color: var(--detail-synopsis-color, var(--text-secondary)); line-height: 1.7; font-size: 1rem; max-width: 800px;">
@@ -74,10 +75,10 @@
 
     <!-- Seção de Sessões e Horários Disponíveis -->
     <section id="sessoes" class="schedule-section{% if evento.categoria_slug == 'cinema' %} film-schedule{% endif %}">
-        <div style="margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between;">
+        <div class="event-schedule-heading" style="margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between;">
             <div>
                 <h2 style="font-size: 1.75rem; display: flex; align-items: center; gap: 12px;">
-                    <i class="fa-regular fa-calendar-days" style="color: var(--accent-gold);"></i> 
+                    <i class="fa-regular fa-calendar-days" aria-hidden="true" style="color: var(--accent-gold);"></i>
                     Horários e Sessões Disponíveis
                 </h2>
                 <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 4px;">
@@ -102,8 +103,8 @@
                 <div class="sessions-slots-grid">
                     {% for s in sessoes_lista %}
                     <div class="session-slot-card">
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-                            <div class="slot-time">{{ s.data_hora|hora_br }}</div>
+                        <div class="slot-heading" style="display: flex; justify-content: space-between; align-items: flex-start;">
+                            <time class="slot-time" datetime="{{ s.data_hora|replace(' ', 'T') }}">{{ s.data_hora|hora_br }}</time>
                             <span class="slot-badge {% if 'IMAX' in s.formato %}format-imax{% elif 'VIP' in s.formato %}format-vip{% endif %}">
                                 {{ s.formato }}
                             </span>
@@ -128,7 +129,7 @@
                         </div>
 
                         <a href="{{ url_for('sessao_assentos', sessao_id=s.id) }}" class="btn btn-primary" style="width: 100%; padding: 10px; font-size: 0.88rem; margin-top: 4px;">
-                            <i class="fa-solid fa-couch"></i> Selecionar Lugares
+                            <i class="fa-solid fa-couch" aria-hidden="true"></i> Selecionar Lugares
                         </a>
                     </div>
                     {% endfor %}
@@ -145,7 +146,7 @@
 
     <!-- Trailer Oficial Incorporado -->
     {% if evento.trailer_url %}
-    <section id="trailer" style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 32px; margin-bottom: 60px;">
+    <section id="trailer" class="event-trailer" style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 32px; margin-bottom: 60px;">
         <h2 style="font-size: 1.5rem; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
             <i class="fa-brands fa-youtube" style="color: #ff0000;"></i> Trailer Oficial
         </h2>
@@ -155,6 +156,7 @@
                 title="Trailer de {{ evento.titulo }}" 
                 style="position: absolute; top:0; left: 0; width: 100%; height: 100%; border: 0;" 
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                loading="lazy"
                 allowfullscreen>
             </iframe>
         </div>

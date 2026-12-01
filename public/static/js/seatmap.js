@@ -90,7 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
                     <div style="display: flex; align-items: center; gap: 10px;">
                         <span class="seat-price-display">${formatarMoeda(precoItem)}</span>
-                        <button type="button" onclick="removerAssento('${id}')" style="background: none; border: none; color: #ef4444; cursor: pointer; font-size: 1rem;" title="Remover assento">
+                        <button type="button" onclick="removerAssento('${id}')" class="selected-seat-remove" aria-label="Remover poltrona ${item.code}">
                             <i class="fa-solid fa-trash-can"></i>
                         </button>
                     </div>
@@ -115,7 +115,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (selectedSeats.has(seatId)) {
             selectedSeats.delete(seatId);
             const btn = document.querySelector(`.seat-chair[data-seat-id="${seatId}"]`);
-            if (btn) btn.classList.remove('seat-selected');
+            if (btn) {
+                btn.classList.remove('seat-selected');
+                btn.setAttribute('aria-pressed', 'false');
+            }
             atualizarPainelResumo();
         }
     };
@@ -161,6 +164,8 @@ document.addEventListener('DOMContentLoaded', () => {
                                 btn.classList.add('seat-occupied');
                                 btn.disabled = true;
                                 btn.title = `Assento ${a.codigo} Ocupado`;
+                                btn.setAttribute('aria-label', `Poltrona ${a.codigo}, ${btn.dataset.seatType}, ocupada`);
+                                btn.setAttribute('aria-pressed', 'false');
                             }
                             if (selectedSeats.has(String(a.id))) {
                                 selectedSeats.delete(String(a.id));

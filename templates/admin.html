@@ -69,8 +69,17 @@
         </div>
     </div>
 
+    <nav class="admin-jump-links" aria-label="Atalhos do painel">
+        <a href="#ocupacao">Ocupação</a>
+        <a href="#vendas">Vendas</a>
+        <a href="#nova-sessao">Nova sessão</a>
+        <a href="#sessoes">Gerenciar sessões</a>
+        <a href="#nova-obra">Nova obra</a>
+        <a href="#catalogo">Gerenciar catálogo</a>
+    </nav>
+
     <!-- 2. Taxa de Ocupação das Sessões -->
-    <div class="admin-card-section">
+    <div class="admin-card-section" id="ocupacao">
         <div class="admin-section-header">
             <h3><i class="fa-solid fa-chair" style="color: var(--accent-gold);"></i> Ocupação das Sessões Programadas</h3>
             <span style="font-size: 0.85rem; color: var(--text-muted);">{{ sessoes_stats|length }} sessões cadastradas</span>
@@ -104,13 +113,14 @@
     </div>
 
     <!-- 3. Tabela de Todas as Vendas Registradas -->
-    <div class="admin-card-section">
+    <div class="admin-card-section" id="vendas">
         <div class="admin-section-header">
             <h3><i class="fa-solid fa-receipt" style="color: var(--accent-gold);"></i> Histórico de Pedidos e Vendas</h3>
             <span style="font-size: 0.85rem; color: var(--text-muted);">{{ vendas|length }} registros encontrados</span>
         </div>
 
-        <div class="table-responsive">
+        <p class="admin-scroll-hint">Deslize para o lado para ver mais colunas.</p>
+        <div class="table-responsive" role="region" aria-label="Histórico de pedidos e vendas" tabindex="0">
             <table class="admin-table">
                 <thead>
                     <tr>
@@ -182,13 +192,13 @@
     </div>
 
     <!-- 4. Cadastro de Nova Sessão -->
-    <div class="admin-card-section">
+    <div class="admin-card-section" id="nova-sessao">
         <div class="admin-section-header">
             <h3><i class="fa-solid fa-calendar-plus" style="color: var(--accent-gold);"></i> Agendar Nova Sessão</h3>
         </div>
 
         <form action="{{ url_for('admin_nova_sessao') }}" method="POST">
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; align-items: flex-end;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 20px; align-items: flex-end;">
                 <div>
                     <label style="display: block; font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 6px;">Filme / Espetáculo</label>
                     <select name="evento_id" required style="width: 100%; background: var(--bg-secondary); border: 1px solid var(--border-color); color: #fff; padding: 10px 14px; border-radius: var(--radius-sm); outline: none;">
@@ -250,13 +260,14 @@
     </div>
 
     <!-- 5. Tabela de Gestão de Sessões Programadas -->
-    <div class="admin-card-section">
+    <div class="admin-card-section" id="sessoes">
         <div class="admin-section-header">
             <h3><i class="fa-solid fa-list-check" style="color: var(--accent-gold);"></i> Gestão das Sessões (Ativação e Cancelamento)</h3>
             <span style="font-size: 0.85rem; color: var(--text-muted);">{{ todas_sessoes|length }} sessões no sistema</span>
         </div>
 
-        <div class="table-responsive">
+        <p class="admin-scroll-hint">Deslize para o lado para ver mais colunas.</p>
+        <div class="table-responsive" role="region" aria-label="Gestão de sessões" tabindex="0">
             <table class="admin-table">
                 <thead>
                     <tr>
@@ -316,14 +327,14 @@
     </div>
 
     <!-- 6. Cadastro de Nova Obra / Filme (Catálogo) -->
-    <div class="admin-card-section">
+    <div class="admin-card-section" id="nova-obra">
         <div class="admin-section-header">
             <h3><i class="fa-solid fa-film" style="color: var(--accent-gold);"></i> Cadastrar Novo Filme ou Peça Teatral</h3>
             <span style="font-size: 0.85rem; color: var(--text-muted);">Expansão do catálogo CineSENAI</span>
         </div>
 
         <form action="{{ url_for('admin_novo_evento') }}" method="POST">
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-bottom: 18px;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 18px; margin-bottom: 18px;">
                 <div>
                     <label style="display: block; font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 6px;">Categoria Cultural *</label>
                     <select name="categoria_id" required style="width: 100%; background: var(--bg-secondary); border: 1px solid var(--border-color); color: #fff; padding: 10px 14px; border-radius: var(--radius-sm); outline: none;">
@@ -429,13 +440,14 @@
     </div>
 
     <!-- 7. Tabela de Gestão de Obras do Catálogo -->
-    <div class="admin-card-section">
+    <div class="admin-card-section" id="catalogo">
         <div class="admin-section-header">
             <h3><i class="fa-solid fa-clapperboard" style="color: var(--accent-gold);"></i> Gestão das Obras Cadastradas</h3>
             <span style="font-size: 0.85rem; color: var(--text-muted);">{{ todos_eventos|length }} obras registradas</span>
         </div>
 
-        <div class="table-responsive">
+        <p class="admin-scroll-hint">Deslize para o lado para ver mais colunas.</p>
+        <div class="table-responsive" role="region" aria-label="Gestão de obras" tabindex="0">
             <table class="admin-table">
                 <thead>
                     <tr>

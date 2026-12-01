@@ -2,12 +2,16 @@
 
 {% block title %}Seleção de Assentos | {{ sessao.evento_titulo }} - CineSENAI{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/compra.css') }}">
+{% endblock %}
+
 {% block content %}
-<div class="container seatmap-page-wrapper">
+<div class="container seatmap-page-wrapper purchase-page purchase-seats">
 
     <!-- Fluxo de Progresso -->
     <div class="checkout-progress-bar">
-        <div class="step-item active">
+        <div class="step-item active" aria-current="step">
             <div class="step-bubble"><i class="fa-solid fa-couch"></i></div>
             <span>1. Assentos</span>
         </div>
@@ -35,7 +39,7 @@
          style="display: none;">
     </div>
 
-    <div class="page-heading"><p class="eyebrow">O MELHOR LUGAR É O SEU.</p><h1>Escolha onde a história começa.</h1><p>Selecione até 8 poltronas. Depois, escolha inteira ou meia para cada pessoa.</p></div>
+    <div class="page-heading"><h1>Escolha suas poltronas</h1><p>Selecione até 8 lugares e escolha inteira ou meia no resumo.</p></div>
     <!-- Layout Principal -->
     <div class="seatmap-layout-grid">
 
@@ -68,7 +72,8 @@
             </div>
 
             <!-- Tabela / Grade de Assentos -->
-            <div class="seats-grid-table">
+            <p class="purchase-map-hint">Deslize o mapa para ver todas as poltronas.</p>
+            <div class="seats-grid-table" role="region" aria-label="Mapa de poltronas" tabindex="0">
                 {% for letra, assentos in grid_assentos.items() %}
                 <div class="seats-row">
                     <span class="row-label">{{ letra }}</span>
@@ -133,7 +138,7 @@
         </div>
 
         <!-- Barra Lateral de Resumo da Escolha -->
-        <aside class="seatmap-sidebar-card">
+        <aside class="seatmap-sidebar-card" id="resumo-assentos" tabindex="-1" aria-label="Resumo dos assentos">
             <div class="sidebar-session-info">
                 <img src="{{ artwork_url(sessao, 'poster_url', 'evento_titulo') }}" alt="{{ sessao.evento_titulo }}" class="sidebar-poster">
                 <div class="sidebar-session-details">
@@ -169,15 +174,21 @@
                     <span>Meia-Entrada (50%):</span>
                     <span>{{ (sessao.preco_base * 0.5)|moeda }}</span>
                 </div>
-                <div class="total-row grand-total">
-                    <span>Subtotal Ingressos:</span>
-                    <span id="grandTotalVal" class="grand-total-val">R$ 0,00</span>
+                <div class="purchase-bar{% if sessao_esgotada %} purchase-bar-unavailable{% endif %}">
+                    <div class="total-row grand-total purchase-bar-total">
+                        <span class="purchase-desktop-label">Subtotal Ingressos:</span>
+                        <span class="purchase-mobile-label">Subtotal</span>
+                        <span id="grandTotalVal" class="grand-total-val">R$ 0,00</span>
+                    </div>
+                    <a href="#resumo-assentos" class="purchase-review-link">Revisar assentos</a>
+                    <div class="purchase-bar-actions">
+                        <button id="btnContinuarBomboniere" type="button" class="btn btn-primary btn-continue-flow" disabled>
+                            <span class="purchase-desktop-label">Escolher lanches e combos</span>
+                            <span class="purchase-mobile-label">Ir para lanches</span>
+                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </button>
+                    </div>
                 </div>
-
-                <button id="btnContinuarBomboniere" type="button" class="btn btn-primary btn-continue-flow" disabled>
-                    <span>Escolher lanches e combos</span>
-                    <i class="fa-solid fa-arrow-right"></i>
-                </button>
             </div>
         </aside>
 

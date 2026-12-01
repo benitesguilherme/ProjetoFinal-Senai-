@@ -1,0 +1,137 @@
+.lookup-form input {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    font-size: 1rem;
+}
+
+.lookup-form label {
+    color: var(--text-primary);
+    font-size: .88rem;
+}
+
+.lookup-form .btn {
+    min-height: 48px;
+    gap: 8px;
+}
+
+.lookup-page .subtle {
+    font-size: .82rem;
+    line-height: 1.5;
+}
+
+.snack-category-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 22px;
+}
+
+.snack-category-links a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    padding: 7px 10px;
+    border: 1px solid #ffffff30;
+    border-radius: 6px;
+    color: #eee7ef;
+    font-size: .86rem;
+}
+
+.snack-category-links a:hover {
+    border-color: var(--accent-gold);
+}
+
+.snack-category-group > h2 {
+    margin-bottom: 12px;
+    font-size: 1.2rem;
+}
+
+.snack-category-group .snack-catalog {
+    gap: 10px;
+    margin-bottom: 22px;
+}
+
+.snack-category-group .snack-catalog-card {
+    min-width: 0;
+}
+
+.snack-category-group .snack-catalog-card img {
+    flex-shrink: 0;
+    height: auto;
+}
+
+.snack-category-group .snack-catalog-card > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.snack-category-group .snack-catalog-card h3 {
+    font-size: 1.02rem;
+    line-height: 1.3;
+}
+
+.snack-category-group .snack-catalog-card p {
+    font-size: .82rem;
+    line-height: 1.45;
+}
+
+.site-info-grid a {
+    color: #ffabb1;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+    .snacks-page .intro {
+        margin: 12px 0 19px;
+    }
+
+    .snack-category-group .snack-catalog-card {
+        display: grid;
+        grid-template-columns: clamp(76px, 25vw, 105px) minmax(0, 1fr);
+        align-items: center;
+        gap: 11px;
+        padding: 9px;
+    }
+
+    .snack-category-group .snack-catalog-card img {
+        width: 100%;
+        border-radius: 5px;
+    }
+
+    .snack-category-group .snack-catalog-card > div {
+        padding: 2px 2px 2px 0;
+    }
+
+    .snack-category-group .snack-catalog-card p {
+        margin: 5px 0;
+    }
+
+    .site-info-grid {
+        gap: 9px;
+        margin: 20px 0;
+    }
+
+    .site-info-grid article {
+        padding: 14px 15px;
+        border-radius: 7px;
+    }
+
+    .site-info-grid h2 {
+        margin-bottom: 4px;
+        font-size: 1rem;
+    }
+
+    .site-info-grid p {
+        font-size: .9rem;
+        line-height: 1.52;
+    }
+
+    .support-action {
+        display: flex;
+        width: 100%;
+        gap: 9px;
+        text-align: center;
+    }
+}

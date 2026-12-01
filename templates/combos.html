@@ -1,1 +1,37 @@
-{% extends 'base.html' %}{% block title %}Lanches e combos — CineSENAI{% endblock %}{% block content %}<section class="container info-page"><p class="eyebrow">PARA A SUA SESSÃO</p><h1>Lanches e combos</h1><p class="intro">Escolha sua sessão primeiro. Você adiciona os combos depois de selecionar seu lugar no mapa.</p><div class="snack-catalog">{% for p in produtos %}<article class="snack-catalog-card"><img src="{{ p.imagem_url }}" alt="{{ p.nome }}" loading="lazy"><div><span class="eyebrow">{{ p.categoria }}</span><h2>{{ p.nome }}</h2><p>{{ p.descricao }}</p><strong>{{ p.preco|moeda }}</strong></div></article>{% endfor %}</div><a class="btn btn-primary" href="/#programacao">Escolher um filme e montar meu combo ↗</a></section>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Lanches e combos — CineSENAI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/apoio.css') }}">{% endblock %}
+{% block content %}
+{% set categorias = produtos|groupby('categoria') %}
+<section class="container info-page snacks-page" aria-labelledby="lanches-titulo">
+    <h1 id="lanches-titulo">Lanches e combos</h1>
+    <p class="intro">Adicione lanches ao pedido depois de selecionar os lugares da sessão.</p>
+    {% if categorias %}
+    <nav class="snack-category-links" aria-label="Categorias de lanches">
+        {% for categoria in categorias %}
+        <a href="#lanches-{{ loop.index }}">{{ categoria.grouper }}</a>
+        {% endfor %}
+    </nav>
+    {% endif %}
+    {% for categoria in categorias %}
+    <section class="snack-category-group" id="lanches-{{ loop.index }}" aria-labelledby="lanches-titulo-{{ loop.index }}">
+        <h2 id="lanches-titulo-{{ loop.index }}">{{ categoria.grouper }}</h2>
+        <div class="snack-catalog">
+            {% for p in categoria.list %}
+            <article class="snack-catalog-card">
+                <img src="{{ p.imagem_url }}" alt="" width="140" height="140" loading="lazy">
+                <div>
+                    <h3>{{ p.nome }}</h3>
+                    <p>{{ p.descricao }}</p>
+                    <strong>{{ p.preco|moeda }}</strong>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% else %}
+    <p>Nenhum lanche disponível no momento.</p>
+    {% endfor %}
+    <a class="btn btn-primary support-action" href="{{ url_for('index') }}#programacao">Escolher uma sessão <span aria-hidden="true">↗</span></a>
+</section>
+{% endblock %}

@@ -26,7 +26,7 @@
                 </div>
                 <p class="hero-description">{% if filme.id == 1 %}Uma mente extraordinária. Um segredo capaz de mudar o mundo. Conheça a história de Alan Turing na tela grande.{% else %}{{ filme.sinopse|truncate(170) }}{% endif %}</p>
                 <div class="hero-actions">
-                    <a class="btn btn-primary" href="{{ url_for('evento_detalhes', evento_id=filme.id) }}#sessoes"><i class="fa-solid fa-ticket" aria-hidden="true"></i> Escolher minha sessão <span aria-hidden="true">↗</span></a>
+                    <a class="btn btn-primary" href="{{ url_for('evento_detalhes', evento_id=filme.id) }}#sessoes"><i class="fa-solid fa-ticket" aria-hidden="true"></i> Escolher sessão <span aria-hidden="true">↗</span></a>
                     {% if filme.trailer_url %}<a class="hero-trailer" href="{{ url_for('evento_detalhes', evento_id=filme.id) }}#trailer"><span aria-hidden="true">▷</span> Assistir ao trailer</a>{% endif %}
                 </div>
             </div>
@@ -60,7 +60,7 @@
         <form class="catalog-search" action="{{ url_for('index') }}#programacao" method="get" role="search">
             <input type="hidden" name="categoria" value="{{ categoria_ativa }}">
             <label class="sr-only" for="busca">Buscar título, gênero ou direção</label>
-            <input id="busca" type="search" name="q" value="{{ busca }}" placeholder="Buscar título, gênero ou direção">
+            <input id="busca" type="search" name="q" value="{{ busca }}" placeholder="Buscar na programação">
             <button aria-label="Buscar"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
         </form>
     </div>

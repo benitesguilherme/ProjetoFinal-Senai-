@@ -210,6 +210,142 @@
 .occupancy-bar-fill.medium { background: var(--accent-gold); }
 .occupancy-bar-fill.high { background: var(--accent-red); }
 
+.admin-jump-links,
+.admin-scroll-hint {
+    display: none;
+}
+
+.admin-dashboard-wrapper .table-responsive:focus-visible {
+    outline: 2px solid var(--accent-red);
+    outline-offset: 3px;
+}
+
+@media screen and (max-width: 760px) {
+    .container.admin-dashboard-wrapper {
+        padding: 24px clamp(12px, 4vw, 24px) 40px;
+    }
+
+    .admin-header-row,
+    .admin-metrics-grid {
+        margin-bottom: 20px;
+    }
+
+    .admin-metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .metric-card {
+        display: grid;
+        justify-items: start;
+        gap: 9px;
+        padding: 12px;
+    }
+
+    .metric-icon-box {
+        width: 34px;
+        height: 34px;
+        font-size: 1rem;
+    }
+
+    .metric-content {
+        min-width: 0;
+    }
+
+    .metric-content h4 {
+        font-size: .7rem;
+        letter-spacing: 0;
+    }
+
+    .metric-val {
+        font-size: clamp(1rem, 4vw, 1.45rem);
+        overflow-wrap: anywhere;
+    }
+
+    .admin-jump-links {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        margin-bottom: 18px;
+    }
+
+    .admin-jump-links a {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 5px 10px;
+        border: 1px solid var(--border-color);
+        border-radius: 7px;
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        font-size: .8rem;
+    }
+
+    .admin-card-section {
+        min-width: 0;
+        margin-bottom: 18px;
+        padding: 13px;
+    }
+
+    .admin-section-header {
+        flex-wrap: wrap;
+        gap: 6px 12px;
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+    }
+
+    .admin-section-header h3 {
+        font-size: 1rem;
+    }
+
+    .occupancy-grid {
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+        gap: 9px;
+    }
+
+    .occupancy-card {
+        gap: 8px;
+        padding: 12px;
+    }
+
+    .occupancy-card > div:not(.occupancy-bar-bg) {
+        flex-wrap: wrap;
+        gap: 4px 8px;
+        overflow-wrap: anywhere;
+    }
+
+    .admin-scroll-hint {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--text-secondary);
+        font-size: .78rem;
+    }
+
+    .admin-table {
+        min-width: 630px;
+    }
+
+    .admin-table :is(th, td) {
+        padding: 10px;
+    }
+
+    .admin-table .btn {
+        min-height: 44px;
+    }
+
+    .admin-dashboard-wrapper :is(input:not([type='hidden'], [type='checkbox']), select, textarea) {
+        min-width: 0;
+        max-width: 100%;
+        min-height: 44px;
+        font-size: 16px;
+    }
+
+    .admin-dashboard-wrapper input[type='datetime-local'] {
+        box-sizing: border-box;
+        appearance: none;
+    }
+}
+
 /* Estilos de Impressão do Voucher */
 @media print {
     body {
