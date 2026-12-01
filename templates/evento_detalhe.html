@@ -2,6 +2,10 @@
 
 {% block title %}{{ evento.titulo }} | Ingressos e Horários - CineSENAI & Teatro{% endblock %}
 
+{% block extra_css %}
+{% if evento.categoria_slug == 'cinema' %}{% include '_film_motion.html' %}{% endif %}
+{% endblock %}
+
 {% block content %}
 <div class="container" style="padding-top: 30px;">
 
@@ -15,12 +19,12 @@
     </div>
 
     <!-- Header do Evento com Backdrop e Ficha Técnica -->
-    <div class="detail-hero-banner{% if evento.categoria_slug == 'teatro' %} detail-stage{% endif %}">
+    <div class="detail-hero-banner{% if evento.categoria_slug == 'teatro' %} detail-stage{% elif evento.categoria_slug == 'cinema' %} film-detail{% endif %}">
         <div class="detail-banner-bg" style="background-image: url('{{ artwork_url(evento, "banner_url") }}');"></div>
         <div class="detail-banner-gradient"></div>
 
         <div class="detail-content-wrap">
-            <img src="{{ artwork_url(evento, 'poster_url') }}" alt="{{ evento.titulo }}" class="detail-poster-img">
+            <img src="{{ artwork_url(evento, 'poster_url') }}" alt="{{ evento.titulo }}" class="detail-poster-img"{% if evento.categoria_slug == 'cinema' %} data-film-art="{{ url_for('evento_detalhes', evento_id=evento.id) }}" fetchpriority="high"{% endif %}>
 
             <div class="detail-info-block">
                 <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
@@ -41,7 +45,7 @@
                 <p style="color: var(--accent-gold); font-size: 1.15rem; margin-top: -8px;">{{ evento.titulo_original }}</p>
                 {% endif %}
 
-                <p style="color: var(--text-secondary); line-height: 1.7; font-size: 1rem; max-width: 800px;">
+                <p class="detail-synopsis" style="color: var(--detail-synopsis-color, var(--text-secondary)); line-height: 1.7; font-size: 1rem; max-width: 800px;">
                     {{ evento.sinopse }}
                 </p>
 
@@ -54,13 +58,13 @@
                     {% endif %}
                 </div>
 
-                <div style="display: flex; align-items: center; gap: 16px; margin-top: 12px;">
+                <div class="detail-actions" style="display: flex; align-items: center; gap: 16px; margin-top: 12px;">
                     <a href="#sessoes" class="btn btn-primary">
-                        <i class="fa-solid fa-ticket"></i> Ver Sessões e Ingressos
+                        <i class="fa-solid fa-ticket" aria-hidden="true"></i> Ver Sessões e Ingressos
                     </a>
                     {% if evento.trailer_url %}
                     <a href="#trailer" class="btn btn-outline">
-                        <i class="fa-solid fa-play"></i> Trailer Oficial
+                        <i class="fa-solid fa-play" aria-hidden="true"></i> Trailer Oficial
                     </a>
                     {% endif %}
                 </div>
@@ -69,7 +73,7 @@
     </div>
 
     <!-- Seção de Sessões e Horários Disponíveis -->
-    <section id="sessoes" class="schedule-section">
+    <section id="sessoes" class="schedule-section{% if evento.categoria_slug == 'cinema' %} film-schedule{% endif %}">
         <div style="margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between;">
             <div>
                 <h2 style="font-size: 1.75rem; display: flex; align-items: center; gap: 12px;">

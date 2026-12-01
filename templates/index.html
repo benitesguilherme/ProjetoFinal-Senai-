@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% block title %}{% if categoria_ativa == 'teatro' %}Teatro em cartaz{% elif categoria_ativa == 'cinema' %}Cinema em cartaz{% else %}Cinema e teatro em cartaz{% endif %} | CineSENAI{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/programacao.css') }}">{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/programacao.css') }}">
+{% include '_film_motion.html' %}
+{% endblock %}
 
 {% macro rating(evento) %}
 <span class="badge-rating rating-{{ evento.classificacao|lower }}" aria-label="Classificação {{ evento.classificacao }}">{{ 'L' if evento.classificacao == 'Livre' else evento.classificacao }}</span>
@@ -76,8 +79,9 @@
                     {% set detalhe = url_for('evento_detalhes', evento_id=ev.id) %}
                     <article class="film-card">
                         <a class="film-art" href="{{ detalhe }}" aria-label="Ver sinopse de {{ ev.titulo }}">
-                            <img src="{{ ev.poster_url }}" alt="" loading="lazy" width="500" height="750">
+                            <img src="{{ ev.poster_url }}" data-film-art="{{ detalhe }}" alt="" loading="lazy" width="500" height="750">
                             {% if ev.id == 1 %}<span class="film-ribbon">Sessão especial</span>{% endif %}
+                            <span class="film-open" aria-hidden="true">Ver filme <span>↗</span></span>
                         </a>
                         <div class="film-meta">{{ rating(ev) }}<span>{{ ev.genero.split(',')[0] }}</span><span>{{ ev.duracao }} min</span></div>
                         <{{ card_heading }} class="program-film-title">{{ ev.titulo }}</{{ card_heading }}>
