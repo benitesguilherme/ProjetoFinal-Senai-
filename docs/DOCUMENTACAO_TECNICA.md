@@ -76,13 +76,10 @@ Não há gateway, envio de e-mail, autenticação de clientes, autenticação do
 
 O CPF é validado por formato de 11 dígitos, sem cálculo dos dígitos verificadores para permitir a demonstração. Valores monetários usam REAL com os preços demonstrativos; uma versão comercial deveria migrar para centavos inteiros ou decimais exatos. O cadastro de obras não é um sistema completo de distribuição cinematográfica. O painel é destinado à execução local no laboratório e exige autenticação, proteção CSRF, autorização, revisão de privacidade e servidor WSGI antes de qualquer exposição pública.
 
-## 10. Divisão de responsabilidades — proposta para revisão
-Os nomes Benito e Sandro constavam nos documentos anteriores da pasta. A matriz abaixo é uma proposta de organização; deve ser ajustada pela equipe para refletir quem realmente realizou cada parte antes da entrega.
-
-| Responsável sugerido | Parte | Evidência a apresentar |
-| --- | --- | --- |
-| Benito | Modelagem, SQLite, rotas e transações | Explicar DER, consultas e proteção contra venda duplicada. |
-| Sandro | Interface, responsividade e interações | Demonstrar catálogo, mapa, combos e checkout. |
-| Dupla | Requisitos, validação e apresentação | Executar testes, revisar manual e explicar decisões. |
+## 10. Divisão de responsabilidades
+| Integrante | Parte do projeto |
+| --- | --- |
+| Guilherme de Menezes Benites | Código e estrutura do sistema. |
+| Sandro | Visual do site e correção de termos e elementos da interface. |
 
 O projeto recebeu auxílio de IA na implementação, pesquisa, revisão e documentação. Cada integrante deve compreender e revisar o material conforme as orientações do professor.

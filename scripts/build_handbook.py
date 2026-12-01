@@ -84,14 +84,11 @@ Não há gateway, envio de e-mail, autenticação de clientes, autenticação do
 
 O CPF é validado por formato de 11 dígitos, sem cálculo dos dígitos verificadores para permitir a demonstração. Valores monetários usam REAL com os preços demonstrativos; uma versão comercial deveria migrar para centavos inteiros ou decimais exatos. O cadastro de obras não é um sistema completo de distribuição cinematográfica. O painel é destinado à execução local no laboratório e exige autenticação, proteção CSRF, autorização, revisão de privacidade e servidor WSGI antes de qualquer exposição pública.
 
-## 10. Divisão de responsabilidades — proposta para revisão
-Os nomes Benito e Sandro constavam nos documentos anteriores da pasta. A matriz abaixo é uma proposta de organização; deve ser ajustada pela equipe para refletir quem realmente realizou cada parte antes da entrega.
-
-| Responsável sugerido | Parte | Evidência a apresentar |
-| --- | --- | --- |
-| Benito | Modelagem, SQLite, rotas e transações | Explicar DER, consultas e proteção contra venda duplicada. |
-| Sandro | Interface, responsividade e interações | Demonstrar catálogo, mapa, combos e checkout. |
-| Dupla | Requisitos, validação e apresentação | Executar testes, revisar manual e explicar decisões. |
+## 10. Divisão de responsabilidades
+| Integrante | Parte do projeto |
+| --- | --- |
+| Guilherme de Menezes Benites | Código e estrutura do sistema. |
+| Sandro | Visual do site e correção de termos e elementos da interface. |
 
 O projeto recebeu auxílio de IA na implementação, pesquisa, revisão e documentação. Cada integrante deve compreender e revisar o material conforme as orientações do professor.
 '''
@@ -110,10 +107,10 @@ Na ficha, clique em uma data e escolha o horário. Confira sala, idioma, formato
 ## 4. Escolher poltronas e modalidade
 Clique nas cadeiras desejadas (até oito). Clique novamente para retirar uma seleção. Cadeiras ocupadas não podem ser escolhidas. O mapa mostra a frente da sala ou do palco e os lugares de acessibilidade. No celular, deslize apenas a área do mapa para ver todas as cadeiras.
 
-No resumo, escolha Inteira ou Meia-Entrada para cada lugar. O subtotal muda imediatamente. Avançar para Bomboniere só fica disponível com ao menos uma poltrona. A seleção não bloqueia o lugar para outros clientes; se houver conflito, o sistema pede outra escolha.
+No resumo, escolha Inteira ou Meia-Entrada para cada lugar. O subtotal muda imediatamente. Escolher lanches e combos só fica disponível com ao menos uma poltrona. A seleção não bloqueia o lugar para outros clientes; se houver conflito, o sistema pede outra escolha.
 
 ## 5. Adicionar pipoca e combos
-Use + e − ao lado dos produtos. Os filtros separam combos, pipocas, bebidas e doces. Confira o total de ingressos mais produtos. Avançar para Pagamento leva os itens selecionados; Pular Bomboniere continua só com ingressos.
+Use + e − ao lado dos produtos. Os filtros separam combos, pipocas, bebidas e doces. Confira o total de ingressos mais produtos. Avançar para Pagamento leva os itens selecionados; Use Continuar só com ingressos para pular a escolha de lanches.
 
 ## 6. Testar o pagamento
 Clique em Preencher dados fictícios para testar, ou preencha nome, CPF no formato de 11 números, telefone e e-mail fictícios. Escolha Pix, Cartão de Crédito ou Bilheteria/Balcão.
@@ -290,7 +287,7 @@ edges=[('M305 160H355','1:N',322,150),('M490 290V330H815V370','1:N',642,319),('M
 # Substitui o caminho horizontal da relação sala/sessão por uma curva simples.
 edges[2]=('M1010 230H975V425H955','1:N',978,318)
 edges += [('M1145 290V370','1:N',1155,335),('M305 690H355','1:N',321,680),('M680 490H650V605H490V625','1:N',582,596),('M630 710H1010','1:N',800,700),('M820 550V585H1010V655','1:N',897,577),('M1145 550V625','1:N',1155,590),('M490 805V865H815V910','1:N',647,855),('M305 980H680','1:N',485,969)]
-svg=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 1160" role="img" aria-label="Diagrama de entidades e relacionamentos do CineSENAI"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a63743"/></marker></defs><rect width="1320" height="1160" fill="#faf9f7"/><text x="30" y="45" font-family="Arial" font-size="28" font-weight="bold" fill="#211d23">CineSENAI — Diagrama Entidade-Relacionamento</text><text x="30" y="76" font-family="Arial" font-size="14" fill="#625b66">PK: chave primária · FK: chave estrangeira · UK: unicidade · 1:N: um para muitos</text>']
+svg=['<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="1160" viewBox="0 0 1320 1160" role="img" aria-label="Diagrama de entidades e relacionamentos do CineSENAI"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a63743"/></marker></defs><rect width="1320" height="1160" fill="#faf9f7"/><text x="30" y="45" font-family="Arial" font-size="28" font-weight="bold" fill="#211d23">CineSENAI — Diagrama Entidade-Relacionamento</text><text x="30" y="76" font-family="Arial" font-size="14" fill="#625b66">PK: chave primária · FK: chave estrangeira · UK: unicidade · 1:N: um para muitos</text>']
 for path,label,x,y in edges:
     svg.append(f'<path d="{path}" fill="none" stroke="#a63743" stroke-width="2" marker-end="url(#arrow)"/><text x="{x}" y="{y}" font-family="Arial" font-size="13" fill="#a63743">{label}</text>')
 for name,(x,y,fields) in tables.items():

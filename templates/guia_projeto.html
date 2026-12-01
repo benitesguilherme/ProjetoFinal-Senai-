@@ -31,7 +31,7 @@
                 <p>Escolha até oito lugares livres e selecione inteira ou meia-entrada para cada um. No celular, deslize o mapa para os lados. A poltrona só fica ocupada depois da confirmação, então o sistema pode pedir que você escolha outra.</p>
             </li>
             <li>
-                <h3>Monte o pedido de bomboniere</h3>
+                <h3>Escolha lanches e combos</h3>
                 <p>Use os botões de mais e menos para ajustar as quantidades de pipocas, bebidas e combos. Também é possível pular essa etapa e continuar só com os ingressos.</p>
             </li>
             <li>
@@ -51,7 +51,7 @@
 
     <section id="der" class="guide-section" aria-labelledby="der-titulo">
         <h2 id="der-titulo">Diagrama entidade-relacionamento</h2>
-        <p class="guide-lead">O DER mostra as dez tabelas do sistema, suas chaves e os relacionamentos entre catálogo, reservas, ingressos e bomboniere.</p>
+        <p class="guide-lead">O DER mostra as dez tabelas do sistema, suas chaves e os relacionamentos entre catálogo, reservas, ingressos e lanches.</p>
         <figure class="diagram" data-diagram>
             <div class="diagram-bar">
                 <div class="diagram-controls" role="group" aria-label="Zoom do diagrama" hidden>
@@ -79,11 +79,14 @@
                 <dt>Clientes</dt><dd>Identificam o comprador associado a uma ou mais vendas. Na demonstração online, a identificação é fictícia.</dd>
                 <dt>Vendas</dt><dd>Ligam um cliente a uma sessão e guardam o localizador, os totais e a situação do pagamento simulado.</dd>
                 <dt>Ingressos</dt><dd>Relacionam a venda, a sessão e a poltrona. O banco impede dois ingressos para a mesma poltrona na mesma sessão.</dd>
-                <dt>Produtos da bomboniere</dt><dd>Guardam a descrição, o preço e a disponibilidade dos produtos.</dd>
-                <dt>Itens da venda da bomboniere</dt><dd>Ligam a venda ao produto e registram a quantidade e o preço do momento da compra.</dd>
+                <dt>Produtos da loja</dt><dd>Guardam a descrição, o preço e a disponibilidade dos produtos.</dd>
+                <dt>Itens de lanche da venda</dt><dd>Ligam a venda ao produto e registram a quantidade e o preço do momento da compra.</dd>
             </dl>
         </details>
-        <a class="guide-caderno" href="{{ url_for('caderno_projeto') }}">Ver o caderno completo do projeto <span aria-hidden="true">↗</span></a>
+        <div class="guide-links">
+            <a class="guide-caderno" href="{{ url_for('equipe_projeto') }}">Ver a equipe do projeto</a>
+            <a class="guide-caderno" href="{{ url_for('caderno_projeto') }}">Ver o caderno completo do projeto <span aria-hidden="true">↗</span></a>
+        </div>
     </section>
 </section>
 {% endblock %}

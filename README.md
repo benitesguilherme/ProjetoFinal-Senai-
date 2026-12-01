@@ -39,6 +39,6 @@ Os testes usam banco temporário; não apagam vendas do projeto.
 Escolha um filme, data e lugares. Defina inteira/meia por poltrona, adicione um combo e avance. No checkout, use **Preencher dados fictícios para testar**. Pix e cartão não fazem cobrança; bilheteria gera pedido pendente. Guarde o localizador para consultar em Meus ingressos. O voucher pode ser impresso ou salvo em PDF pelo navegador.
 
 ## Limites
-É uma aplicação acadêmica para dados fictícios, sem autenticação administrativa, pagamentos bancários, envio de e-mail, check-in, cancelamento ou expiração de reservas. Veja a documentação para detalhes. Os nomes e a divisão de responsabilidades encontrados nos documentos anteriores foram mantidos como proposta a revisar pela equipe.
+É uma aplicação acadêmica para dados fictícios, sem autenticação administrativa, pagamentos bancários, envio de e-mail, check-in, cancelamento ou expiração de reservas. Veja a documentação para detalhes. A divisão de responsabilidades está em Equipe do projeto no site e na documentação técnica.
 
 O arquivo .backups/antes-redesign.zip preserva o estado anterior à revisão. Ele contém o banco anterior; não faz parte do pacote para entrega.

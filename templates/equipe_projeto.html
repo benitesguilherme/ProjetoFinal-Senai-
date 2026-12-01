@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Equipe do projeto | CineSENAI{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/guia.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="container project-guide" aria-labelledby="equipe-titulo">
+    <header class="guide-header">
+        <h1 id="equipe-titulo">Equipe do projeto</h1>
+        <p>Quem fez o quê no CineSENAI, projeto final do SENAI.</p>
+    </header>
+
+    <div class="project-team">
+        <article>
+            <i class="fa-solid fa-code" aria-hidden="true"></i>
+            <h2>Guilherme de Menezes Benites</h2>
+            <p>Cuidou do código e da estrutura do sistema.</p>
+        </article>
+        <article>
+            <i class="fa-solid fa-pen-ruler" aria-hidden="true"></i>
+            <h2>Sandro</h2>
+            <p>Cuidou do visual do site e da correção de termos e elementos da interface.</p>
+        </article>
+    </div>
+
+    <a class="btn btn-outline" href="{{ url_for('guia_projeto') }}">Ver manual e diagrama <span aria-hidden="true">↗</span></a>
+</section>
+{% endblock %}

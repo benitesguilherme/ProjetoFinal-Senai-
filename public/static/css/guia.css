@@ -224,3 +224,39 @@
         margin-top: 9px;
     }
 }
+
+.project-team {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 16px;
+    margin: 24px 0;
+}
+
+.project-team article {
+    padding: clamp(20px, 4vw, 35px);
+    border: 1px solid #ffffff25;
+    border-radius: 12px;
+    background: var(--bg-secondary);
+}
+
+.project-team i {
+    margin-bottom: 13px;
+    color: #ff9ca4;
+    font-size: 1.3rem;
+}
+
+.project-team h2 {
+    margin-bottom: 7px;
+    font-size: clamp(1.18rem, 3vw, 1.55rem);
+}
+
+.project-team p {
+    color: #d3cad0;
+    line-height: 1.6;
+}
+
+.guide-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 18px;
+}

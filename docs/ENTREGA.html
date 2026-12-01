@@ -65,13 +65,11 @@
 <h2>9. Limites do projeto acadêmico</h2>
 <p>Não há gateway, envio de e-mail, autenticação de clientes, autenticação do administrador, check-in real, cancelamento, reembolso, controle de estoque ou expiração de reserva. Não usar dados pessoais reais. O localizador funciona como acesso direto ao voucher; conhecer o link permite visualizá-lo. O formulário de consulta não substitui autenticação.</p>
 <p>O CPF é validado por formato de 11 dígitos, sem cálculo dos dígitos verificadores para permitir a demonstração. Valores monetários usam REAL com os preços demonstrativos; uma versão comercial deveria migrar para centavos inteiros ou decimais exatos. O cadastro de obras não é um sistema completo de distribuição cinematográfica. O painel é destinado à execução local no laboratório e exige autenticação, proteção CSRF, autorização, revisão de privacidade e servidor WSGI antes de qualquer exposição pública.</p>
-<h2>10. Divisão de responsabilidades — proposta para revisão</h2>
-<p>Os nomes Benito e Sandro constavam nos documentos anteriores da pasta. A matriz abaixo é uma proposta de organização; deve ser ajustada pela equipe para refletir quem realmente realizou cada parte antes da entrega.</p>
+<h2>10. Divisão de responsabilidades</h2>
 <table><tbody>
-<tr><td>Responsável sugerido</td><td>Parte</td><td>Evidência a apresentar</td></tr>
-<tr><td>Benito</td><td>Modelagem, SQLite, rotas e transações</td><td>Explicar DER, consultas e proteção contra venda duplicada.</td></tr>
-<tr><td>Sandro</td><td>Interface, responsividade e interações</td><td>Demonstrar catálogo, mapa, combos e checkout.</td></tr>
-<tr><td>Dupla</td><td>Requisitos, validação e apresentação</td><td>Executar testes, revisar manual e explicar decisões.</td></tr>
+<tr><td>Integrante</td><td>Parte do projeto</td></tr>
+<tr><td>Guilherme de Menezes Benites</td><td>Código e estrutura do sistema.</td></tr>
+<tr><td>Sandro</td><td>Visual do site e correção de termos e elementos da interface.</td></tr>
 </tbody></table>
 <p>O projeto recebeu auxílio de IA na implementação, pesquisa, revisão e documentação. Cada integrante deve compreender e revisar o material conforme as orientações do professor.</p></section><section id="manual"><h1>Manual de uso — CineSENAI</h1>
 <h2>1. Iniciar</h2>
@@ -82,9 +80,9 @@
 <p>Na ficha, clique em uma data e escolha o horário. Confira sala, idioma, formato, inteira e meia. Datas sem sessões futuras deixam de aparecer. O trailer depende de internet.</p>
 <h2>4. Escolher poltronas e modalidade</h2>
 <p>Clique nas cadeiras desejadas (até oito). Clique novamente para retirar uma seleção. Cadeiras ocupadas não podem ser escolhidas. O mapa mostra a frente da sala ou do palco e os lugares de acessibilidade. No celular, deslize apenas a área do mapa para ver todas as cadeiras.</p>
-<p>No resumo, escolha Inteira ou Meia-Entrada para cada lugar. O subtotal muda imediatamente. Avançar para Bomboniere só fica disponível com ao menos uma poltrona. A seleção não bloqueia o lugar para outros clientes; se houver conflito, o sistema pede outra escolha.</p>
+<p>No resumo, escolha Inteira ou Meia-Entrada para cada lugar. O subtotal muda imediatamente. Escolher lanches e combos só fica disponível com ao menos uma poltrona. A seleção não bloqueia o lugar para outros clientes; se houver conflito, o sistema pede outra escolha.</p>
 <h2>5. Adicionar pipoca e combos</h2>
-<p>Use + e − ao lado dos produtos. Os filtros separam combos, pipocas, bebidas e doces. Confira o total de ingressos mais produtos. Avançar para Pagamento leva os itens selecionados; Pular Bomboniere continua só com ingressos.</p>
+<p>Use + e − ao lado dos produtos. Os filtros separam combos, pipocas, bebidas e doces. Confira o total de ingressos mais produtos. Avançar para Pagamento leva os itens selecionados; Use Continuar só com ingressos para pular a escolha de lanches.</p>
 <h2>6. Testar o pagamento</h2>
 <p>Clique em Preencher dados fictícios para testar, ou preencha nome, CPF no formato de 11 números, telefone e e-mail fictícios. Escolha Pix, Cartão de Crédito ou Bilheteria/Balcão.</p>
 <p>O Pix mostra um QR ilustrativo sem valor bancário. O cartão tem campos demonstrativos e os dados bancários não são enviados ao servidor. Bilheteria/Balcão gera pedido pendente. A confirmação não faz cobrança real. O botão de dados fictícios também preenche um cartão de demonstração.</p>

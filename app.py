@@ -2,7 +2,7 @@
 ====================================================================
 CineSENAI & Teatro - Sistema de Gestão de Bilheteria e Bomboniere
 Projeto Final de Curso SENAI
-Autores: O Usuário e Sandro
+Autores: Guilherme de Menezes Benites e Sandro
 ====================================================================
 """
 
@@ -230,6 +230,10 @@ def caderno_projeto():
 def guia_projeto():
     return render_template('guia_projeto.html')
 
+@app.route('/projeto/equipe/')
+def equipe_projeto():
+    return render_template('equipe_projeto.html')
+
 @app.route('/projeto/DER.svg')
 def diagrama_projeto():
     return send_file(os.path.join(app.root_path, 'docs', 'DER.svg'))
@@ -383,7 +387,7 @@ def sessao_bomboniere(sessao_id):
 
     # Validação: impede entrar na bomboniere sem selecionar assento
     if not assentos_ids:
-        flash("Por favor, selecione ao menos uma poltrona no mapa antes de escolher os combos da bomboniere.", "warning")
+        flash("Selecione ao menos uma poltrona no mapa antes de escolher lanches e combos.", "warning")
         return redirect(url_for("sessao_assentos", sessao_id=sessao_id))
 
     conn = get_db()
