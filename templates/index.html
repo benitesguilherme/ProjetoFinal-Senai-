@@ -44,11 +44,14 @@
         <div class="container feature-footer">
             <div class="feature-picker" role="group" aria-label="Escolher filme em destaque" hidden>
                 {% for filme in filmes_hero %}
-                    <button type="button" aria-controls="destaque-{{ filme.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
+                    <button type="button" class="feature-choice" aria-controls="destaque-{{ filme.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
                         <img src="{{ filme.banner_url }}" alt="" loading="lazy" width="72" height="44">
                         <span>{{ filme.titulo }}</span>
                     </button>
                 {% endfor %}
+                <button type="button" class="feature-rotation" data-featured-rotation aria-label="Pausar troca automática de filmes">
+                    <i class="fa-solid fa-pause" aria-hidden="true"></i>
+                </button>
             </div>
             <a class="hero-program-link" href="#programacao">Ver programação <span aria-hidden="true">↓</span></a>
             <span class="sr-only" role="status" data-featured-status></span>

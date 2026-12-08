@@ -7,7 +7,7 @@
     position: relative;
     display: grid;
     align-items: end;
-    min-height: clamp(560px, 90svh, 940px);
+    min-height: clamp(490px, 85svh, 790px);
 }
 
 .feature-slide[hidden],
@@ -16,7 +16,7 @@
 }
 
 .feature-slide .cinema-hero-image {
-    object-position: center 36%;
+    object-position: center 23%;
 }
 
 .feature-slide .cinema-hero-shade {
@@ -25,18 +25,18 @@
 }
 
 .cinema-hero-wide .cinema-hero-inner {
-    padding-block: 85px 118px;
+    padding-block: 72px 106px;
 }
 
 .cinema-hero-wide .hero-copy {
     padding: 0;
-    max-width: 610px;
+    max-width: 500px;
 }
 
 .feature-title {
     max-width: 11ch;
     margin: 0 0 15px;
-    font: 700 clamp(3.35rem, 8vw, 8rem)/.86 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font: 700 clamp(3.1rem, 5.7vw, 6.25rem)/.92 'Barlow Condensed', 'Arial Narrow', sans-serif;
     letter-spacing: -.025em;
     text-wrap: balance;
     overflow-wrap: anywhere;
@@ -83,6 +83,13 @@
     background: #402529;
 }
 
+.feature-picker .feature-rotation {
+    justify-content: center;
+    min-width: 44px;
+    padding: 5px;
+    font-size: .9rem;
+}
+
 .feature-picker img {
     width: 50px;
     height: 34px;
@@ -96,11 +103,11 @@
 
 @media (max-width: 760px) {
     .feature-slide {
-        min-height: clamp(530px, 80svh, 740px);
+        min-height: clamp(445px, 73svh, 650px);
     }
 
     .feature-slide .cinema-hero-image {
-        object-position: 64% 22%;
+        object-position: 57% 18%;
     }
 
     .feature-slide .cinema-hero-shade {
@@ -108,11 +115,11 @@
     }
 
     .cinema-hero-wide .cinema-hero-inner {
-        padding-block: 155px 8px;
+        padding-block: 145px 8px;
     }
 
     .feature-title {
-        font-size: clamp(3.25rem, 12vw, 5.7rem);
+        font-size: clamp(2.75rem, 10vw, 4.4rem);
     }
 
     .feature-footer {
