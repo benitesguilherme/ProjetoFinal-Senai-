@@ -4,6 +4,7 @@
 
     const iframeHosts = new Set(['www.youtube.com', 'www.youtube-nocookie.com']);
     const visible = new WeakSet();
+    const navbar = document.querySelector('.navbar');
     let active;
     let apiPromise;
 
@@ -47,6 +48,25 @@
         preview.frame?.remove();
     }
 
+    function positionPlayer(frame, card) {
+        const bounds = card.getBoundingClientRect();
+        const leftSpace = bounds.left - 8;
+        const rightSpace = document.documentElement.clientWidth - bounds.right - 8;
+        const showOnRight = rightSpace >= 356 || rightSpace >= leftSpace;
+        const width = Math.floor(Math.min(384, showOnRight ? rightSpace : leftSpace));
+        const height = Math.max(200, Math.round(width * 9 / 16));
+        const topLimit = Math.max(8, navbar?.getBoundingClientRect().bottom || 0);
+        const bottomLimit = window.innerHeight - height - 8;
+        if (width < 200 || bottomLimit < topLimit) return false;
+
+        const top = Math.min(bottomLimit, Math.max(topLimit, bounds.top));
+        frame.style.width = `${width}px`;
+        frame.style.height = `${height}px`;
+        frame.style.left = `${showOnRight ? bounds.width : -width}px`;
+        frame.style.top = `${top - bounds.top}px`;
+        return true;
+    }
+
     async function play(preview, videoId) {
         const { card } = preview;
         try {
@@ -58,6 +78,10 @@
             }
 
             const frame = document.createElement('iframe');
+            if (!positionPlayer(frame, card)) {
+                stop(preview);
+                return;
+            }
             const source = new URL(`https://www.youtube-nocookie.com/embed/${videoId}`);
             source.search = new URLSearchParams({ enablejsapi: '1', playsinline: '1', origin: location.origin, rel: '0' });
             frame.src = source.href;
@@ -132,5 +156,9 @@
         if (document.hidden) stop();
     });
     preference.addEventListener('change', () => stop());
+    window.addEventListener('resize', () => stop());
+    window.addEventListener('scroll', () => {
+        if (active?.frame) stop();
+    }, { passive: true });
     window.addEventListener('pagehide', () => stop());
 })();
