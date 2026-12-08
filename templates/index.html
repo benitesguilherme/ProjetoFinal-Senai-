@@ -3,6 +3,7 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/programacao.css') }}">
 {% include '_film_motion.html' %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/destaque.css') }}">
 {% endblock %}
 
 {% macro rating(evento) %}
@@ -13,24 +14,44 @@
 {% set hero_cinema = destaques and not busca and categoria_ativa == 'todos' %}
 {% set hero_teatro = categoria_ativa == 'teatro' and not busca %}
 {% if hero_cinema %}
-    {% set filme = destaques[0] %}
-    <section class="cinema-hero" aria-labelledby="destaque-titulo">
-        <img class="cinema-hero-image" src="{{ filme.banner_url }}" alt="" fetchpriority="high">
-        <div class="cinema-hero-shade"></div>
-        <div class="container cinema-hero-inner">
-            <div class="hero-copy">
-                <p class="eyebrow">Em destaque no CineSENAI</p>
-                <h1 id="destaque-titulo">{% if filme.id == 1 %}O JOGO DA<br><span>IMITAÇÃO</span>{% else %}{{ filme.titulo }}{% endif %}</h1>
-                <div class="hero-facts">
-                    {{ rating(filme) }}<span>{{ filme.duracao }} min</span><span>{{ filme.genero.split(',')[0] }}</span>
+    {% set slides = namespace(filmes=[]) %}
+    {% for filme in destaques if filme.categoria_slug == 'cinema' and filme.banner_url != filme.poster_url %}
+        {% set slides.filmes = slides.filmes + [filme] %}
+    {% endfor %}
+    {% set filmes_hero = (slides.filmes or destaques)[:4] %}
+    <section class="cinema-hero cinema-hero-wide" aria-label="Filmes em destaque" data-featured-films>
+        <h1 class="sr-only">CineSENAI — Filmes em destaque</h1>
+        {% for filme in filmes_hero %}
+            {% set detalhe = url_for('evento_detalhes', evento_id=filme.id) %}
+            <article class="feature-slide" id="destaque-{{ filme.id }}"{% if not loop.first %} hidden{% endif %}>
+                <img class="cinema-hero-image" src="{{ filme.banner_url }}" alt=""{% if loop.first %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>
+                <div class="cinema-hero-shade"></div>
+                <div class="container cinema-hero-inner">
+                    <div class="hero-copy">
+                        <h2 class="feature-title">{{ filme.titulo }}</h2>
+                        <div class="hero-facts">
+                            {{ rating(filme) }}<span>{{ filme.duracao }} min</span><span>{{ filme.genero.split(',')[0] }}</span>
+                        </div>
+                        <p class="hero-description">{% if filme.id == 1 %}Uma mente extraordinária. Um segredo capaz de mudar o mundo. Conheça a história de Alan Turing na tela grande.{% else %}{{ filme.sinopse|truncate(145) }}{% endif %}</p>
+                        <div class="hero-actions">
+                            <a class="btn btn-primary" href="{{ detalhe }}#sessoes"><i class="fa-solid fa-ticket" aria-hidden="true"></i> Escolher sessão <span aria-hidden="true">↗</span></a>
+                            {% if filme.trailer_url %}<a class="hero-trailer" href="{{ detalhe }}#trailer"><span aria-hidden="true">▷</span> Ver trailer</a>{% endif %}
+                        </div>
+                    </div>
                 </div>
-                <p class="hero-description">{% if filme.id == 1 %}Uma mente extraordinária. Um segredo capaz de mudar o mundo. Conheça a história de Alan Turing na tela grande.{% else %}{{ filme.sinopse|truncate(170) }}{% endif %}</p>
-                <div class="hero-actions">
-                    <a class="btn btn-primary" href="{{ url_for('evento_detalhes', evento_id=filme.id) }}#sessoes"><i class="fa-solid fa-ticket" aria-hidden="true"></i> Escolher sessão <span aria-hidden="true">↗</span></a>
-                    {% if filme.trailer_url %}<a class="hero-trailer" href="{{ url_for('evento_detalhes', evento_id=filme.id) }}#trailer"><span aria-hidden="true">▷</span> Assistir ao trailer</a>{% endif %}
-                </div>
+            </article>
+        {% endfor %}
+        <div class="container feature-footer">
+            <div class="feature-picker" role="group" aria-label="Escolher filme em destaque" hidden>
+                {% for filme in filmes_hero %}
+                    <button type="button" aria-controls="destaque-{{ filme.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
+                        <img src="{{ filme.banner_url }}" alt="" loading="lazy" width="72" height="44">
+                        <span>{{ filme.titulo }}</span>
+                    </button>
+                {% endfor %}
             </div>
-            <a class="hero-program-link" href="#programacao">Ver toda a programação <span aria-hidden="true">↓</span></a>
+            <a class="hero-program-link" href="#programacao">Ver programação <span aria-hidden="true">↓</span></a>
+            <span class="sr-only" role="status" data-featured-status></span>
         </div>
     </section>
 {% elif hero_teatro %}
@@ -167,6 +188,7 @@
 {% endblock %}
 
 {% block extra_js %}
+<script src="{{ url_for('static', filename='js/destaque.js') }}" defer></script>
 {% if not busca and ((destaques and categoria_ativa == 'todos') or categoria_ativa == 'teatro') %}
 <script src="{{ url_for('static', filename='js/menu-destaque.js') }}" defer></script>
 {% endif %}
