@@ -167,5 +167,8 @@
 {% endblock %}
 
 {% block extra_js %}
+{% if not busca and ((destaques and categoria_ativa == 'todos') or categoria_ativa == 'teatro') %}
+<script src="{{ url_for('static', filename='js/menu-destaque.js') }}" defer></script>
+{% endif %}
 <script src="{{ url_for('static', filename='js/trailers.js') }}" defer></script>
 {% endblock %}
