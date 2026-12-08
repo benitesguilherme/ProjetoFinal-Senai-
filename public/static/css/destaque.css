@@ -4,7 +4,7 @@
 }
 
 .cinema-hero-wide + .program-section {
-    margin-block-start: clamp(30px, 9svh, 96px);
+    margin-block-start: clamp(30px, 11svh, 112px);
 }
 
 .feature-slide {
