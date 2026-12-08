@@ -65,6 +65,23 @@
     line-height: 1.5;
 }
 
+.cinema-hero-wide .hero-actions {
+    align-items: stretch;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+}
+
+.cinema-hero-wide .hero-trailer {
+    justify-content: center;
+    gap: 9px;
+    background: #111112b8;
+    white-space: nowrap;
+}
+
+.cinema-hero-wide .hero-trailer:hover {
+    background: #30272d;
+}
+
 .feature-footer {
     position: absolute;
     inset: auto 0 17px;

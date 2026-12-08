@@ -37,7 +37,7 @@
                         <p class="hero-description">{% if filme.id == 1 %}Uma mente extraordinária. Um segredo capaz de mudar o mundo. Conheça a história de Alan Turing na tela grande.{% else %}{{ filme.sinopse|truncate(145) }}{% endif %}</p>
                         <div class="hero-actions">
                             <a class="btn btn-primary" href="{{ detalhe }}#sessoes"><i class="fa-solid fa-ticket" aria-hidden="true"></i> Escolher sessão <span aria-hidden="true">↗</span></a>
-                            {% if filme.trailer_url %}<a class="hero-trailer" href="{{ detalhe }}#trailer"><span aria-hidden="true">▷</span> Ver trailer</a>{% endif %}
+                            {% if filme.trailer_url %}<a class="btn btn-outline hero-trailer" href="{{ detalhe }}#trailer"><i class="fa-solid fa-play" aria-hidden="true"></i> Ver trailer</a>{% endif %}
                         </div>
                     </div>
                 </div>
