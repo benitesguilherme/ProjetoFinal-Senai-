@@ -78,13 +78,15 @@
                 {% for ev in filmes %}
                     {% set detalhe = url_for('evento_detalhes', evento_id=ev.id) %}
                     <article class="film-card">
-                        <a class="film-art" href="{{ detalhe }}" aria-label="Ver sinopse de {{ ev.titulo }}">
-                            <img src="{{ ev.poster_url }}" data-film-art="{{ detalhe }}" alt="" loading="lazy" width="500" height="750">
-                            {% if ev.id == 1 %}<span class="film-ribbon">Sessão especial</span>{% endif %}
-                            <span class="film-open" aria-hidden="true">Ver filme <span>↗</span></span>
-                        </a>
+                        <div class="film-preview"{% if ev.trailer_url %} data-trailer="{{ ev.trailer_url }}" data-film-title="{{ ev.titulo }}"{% endif %}>
+                            <a class="film-art" href="{{ detalhe }}" aria-label="Ver sinopse de {{ ev.titulo }}">
+                                <img src="{{ ev.poster_url }}" data-film-art="{{ detalhe }}" alt="" loading="lazy" width="500" height="750">
+                                {% if ev.id == 1 %}<span class="film-ribbon">Sessão especial</span>{% endif %}
+                                <span class="film-open" aria-hidden="true">Ver filme <span>↗</span></span>
+                            </a>
+                        </div>
                         <div class="film-meta">{{ rating(ev) }}<span>{{ ev.genero.split(',')[0] }}</span><span>{{ ev.duracao }} min</span></div>
-                        <{{ card_heading }} class="program-film-title">{{ ev.titulo }}</{{ card_heading }}>
+                        <{{ card_heading }} class="program-film-title"><a href="{{ detalhe }}">{{ ev.titulo }}</a></{{ card_heading }}>
                         <a class="film-session-link" href="{{ detalhe }}#sessoes" aria-label="Ver horários de {{ ev.titulo }}">Ver horários <span aria-hidden="true">↗</span></a>
                     </article>
                 {% endfor %}
@@ -162,4 +164,8 @@
         <div><i class="fa-solid fa-qrcode" aria-hidden="true"></i><span>Consulte seu ingresso<small>Use o código exibido após a compra simulada.</small></span></div>
     </section>
 {% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/trailers.js') }}" defer></script>
 {% endblock %}
