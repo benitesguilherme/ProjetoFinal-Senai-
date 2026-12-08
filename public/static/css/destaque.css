@@ -3,6 +3,10 @@
     background: #111112;
 }
 
+.cinema-hero-wide + .program-section {
+    margin-block-start: clamp(30px, 9svh, 96px);
+}
+
 .feature-slide {
     position: relative;
     display: grid;
