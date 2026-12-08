@@ -13,7 +13,6 @@
 {% block extra_css %}{% endblock %}
 </head><body>
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
-<div class="topline"><div class="container"><span>PARA QUEM AMA VIVER BOAS HISTÓRIAS.</span><span>PROJETO ACADÊMICO · COMPRAS SIMULADAS</span></div></div>
 <header class="navbar"><div class="container nav-container">
 <a class="wordmark" href="/" aria-label="CineSENAI — início"><span class="logo-symbol">C<span>▶</span></span><span>Cine<b>SENAI</b><small>CINEMA & TEATRO</small></span></a>
 <nav aria-label="Navegação principal"><ul class="nav-links"><li><a href="{{ url_for('index', categoria='cinema') }}#programacao" {% if request.path == '/' and categoria_ativa == 'cinema' %}class="active" aria-current="page"{% endif %}>Filmes</a></li><li><a href="{{ url_for('index', categoria='teatro') }}" {% if request.path == '/' and categoria_ativa == 'teatro' %}class="active" aria-current="page"{% endif %}>Teatro</a></li><li><a href="{{ url_for('bomboniere_catalogo') }}" {% if request.endpoint == 'bomboniere_catalogo' %}class="active" aria-current="page"{% endif %}>Lanches</a></li><li><a href="{{ url_for('guia_projeto') }}" {% if request.endpoint == 'guia_projeto' %}class="active" aria-current="page"{% endif %}>Manual e DER</a></li><li><a href="{{ url_for('equipe_projeto') }}" {% if request.endpoint == 'equipe_projeto' %}class="active" aria-current="page"{% endif %}>Equipe</a></li></ul></nav>
