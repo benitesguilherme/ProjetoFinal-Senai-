@@ -158,18 +158,6 @@ def index():
     cursor.execute("SELECT * FROM categorias ORDER BY id")
     categorias = cursor.fetchall()
 
-    # Destaques para o Hero Banner
-    cursor.execute(
-        """
-        SELECT e.*, c.nome as categoria_nome, c.slug as categoria_slug
-        FROM eventos e
-        JOIN categorias c ON e.categoria_id = c.id
-        WHERE e.em_destaque = 1 AND e.status = 'em_cartaz'
-        ORDER BY e.id ASC
-        """
-    )
-    destaques = cursor.fetchall()
-
     # Query dos eventos filtrados
     query = """
         SELECT e.*, c.nome as categoria_nome, c.slug as categoria_slug,
@@ -205,7 +193,6 @@ def index():
     return render_template(
         "index.html",
         categorias=categorias,
-        destaques=destaques,
         eventos=eventos,
         categoria_ativa=categoria_slug,
         busca=busca

@@ -11,20 +11,22 @@
 {% endmacro %}
 
 {% block content %}
-{% set hero_cinema = destaques and not busca and categoria_ativa == 'todos' %}
+{% set filmes_hero = eventos|selectattr('categoria_slug', 'equalto', 'cinema')|list %}
+{% set hero_cinema = filmes_hero and not busca and categoria_ativa == 'todos' %}
 {% set hero_teatro = categoria_ativa == 'teatro' and not busca %}
 {% if hero_cinema %}
-    {% set slides = namespace(filmes=[]) %}
-    {% for filme in destaques if filme.categoria_slug == 'cinema' and filme.banner_url != filme.poster_url %}
-        {% set slides.filmes = slides.filmes + [filme] %}
-    {% endfor %}
-    {% set filmes_hero = (slides.filmes or destaques)[:4] %}
+    {% set hero_images = {
+        'Oppenheimer': 'oppenheimer-banner.webp',
+        'Divertida Mente 2': 'divertida-banner.webp',
+        'Duna: Parte 2': 'duna-banner.webp'
+    } %}
     <section class="cinema-hero cinema-hero-wide" aria-label="Filmes em destaque" data-featured-films>
         <h1 class="sr-only">CineSENAI — Filmes em destaque</h1>
         {% for filme in filmes_hero %}
             {% set detalhe = url_for('evento_detalhes', evento_id=filme.id) %}
+            {% set hero_image = hero_images.get(filme.titulo) %}
             <article class="feature-slide" id="destaque-{{ filme.id }}"{% if not loop.first %} hidden{% endif %}>
-                <img class="cinema-hero-image" src="{{ filme.banner_url }}" alt=""{% if loop.first %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>
+                <img class="cinema-hero-image" src="{{ url_for('static', filename='images/' + hero_image) if hero_image else filme.banner_url }}" alt=""{% if loop.first %} fetchpriority="high"{% else %} fetchpriority="low"{% endif %}>
                 <div class="cinema-hero-shade"></div>
                 <div class="container cinema-hero-inner">
                     <div class="hero-copy">
@@ -44,14 +46,11 @@
         <div class="container feature-footer">
             <div class="feature-picker" role="group" aria-label="Escolher filme em destaque" hidden>
                 {% for filme in filmes_hero %}
-                    <button type="button" class="feature-choice" aria-controls="destaque-{{ filme.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
-                        <img src="{{ filme.banner_url }}" alt="" loading="lazy" width="72" height="44">
+                    <button type="button" class="feature-choice" aria-label="{{ filme.titulo }}" aria-controls="destaque-{{ filme.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
+                        <img src="{{ filme.poster_url }}" alt="" loading="lazy" width="50" height="34">
                         <span>{{ filme.titulo }}</span>
                     </button>
                 {% endfor %}
-                <button type="button" class="feature-rotation" data-featured-rotation aria-label="Pausar troca automática de filmes">
-                    <i class="fa-solid fa-pause" aria-hidden="true"></i>
-                </button>
             </div>
             <a class="hero-program-link" href="#programacao">Ver programação <span aria-hidden="true">↓</span></a>
             <span class="sr-only" role="status" data-featured-status></span>
@@ -192,7 +191,7 @@
 
 {% block extra_js %}
 <script src="{{ url_for('static', filename='js/destaque.js') }}" defer></script>
-{% if not busca and ((destaques and categoria_ativa == 'todos') or categoria_ativa == 'teatro') %}
+{% if not busca and categoria_ativa in ['todos', 'teatro'] %}
 <script src="{{ url_for('static', filename='js/menu-destaque.js') }}" defer></script>
 {% endif %}
 <script src="{{ url_for('static', filename='js/trailers.js') }}" defer></script>

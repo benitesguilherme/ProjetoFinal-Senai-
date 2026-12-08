@@ -4,13 +4,11 @@
 
     const picker = feature.querySelector('.feature-picker');
     const status = feature.querySelector('[data-featured-status]');
-    const rotation = picker.querySelector('[data-featured-rotation]');
     const buttons = [...picker.querySelectorAll('.feature-choice')];
     if (buttons.length < 2) return;
 
     const slides = buttons.map(button => document.getElementById(button.getAttribute('aria-controls')));
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-    let paused = reducedMotion.matches;
     let visible = !('IntersectionObserver' in window);
     let index = 0;
     let timer;
@@ -27,18 +25,12 @@
 
     function schedule() {
         clearTimeout(timer);
-        if (paused || !visible || document.hidden || feature.querySelector('.feature-slide:focus-within, .hero-actions:hover')) return;
+        if (reducedMotion.matches || !visible || document.hidden || feature.querySelector('.feature-slide:focus-within, .hero-actions:hover')) return;
 
         timer = setTimeout(() => {
             showSlide((index + 1) % slides.length);
             schedule();
         }, 4000);
-    }
-
-    function updateRotation() {
-        rotation.setAttribute('aria-label', paused ? 'Iniciar troca automática de filmes' : 'Pausar troca automática de filmes');
-        rotation.querySelector('i').className = paused ? 'fa-solid fa-play' : 'fa-solid fa-pause';
-        schedule();
     }
 
     picker.hidden = false;
@@ -48,14 +40,7 @@
             schedule();
         });
     });
-    rotation.addEventListener('click', () => {
-        paused = !paused;
-        updateRotation();
-    });
-    reducedMotion.addEventListener('change', event => {
-        paused = event.matches;
-        updateRotation();
-    });
+    reducedMotion.addEventListener('change', schedule);
     document.addEventListener('visibilitychange', schedule);
     feature.addEventListener('focusin', schedule);
     feature.addEventListener('focusout', () => requestAnimationFrame(schedule));
@@ -70,5 +55,5 @@
         }, { threshold: .35 });
         observer.observe(feature);
     }
-    updateRotation();
+    schedule();
 })();
